@@ -42,7 +42,7 @@ front-end implementation.
 
 Flags: `--mode`, `--target=screen|component|flow`, `--source=tool|screenshot|none`,
 `--fidelity=sketch|spec|pixel`, `--design-system=<path|url|name|none>`,
-`--stack=project|tailwind-static`,
+`--stack=project|tailwind-static`, `--rounds=<n>` (interview budget, default 8),
 `--a11y=strict|default`, `--scope=<path>`, `--no-save`.
 
 ## Design tools and design systems
@@ -143,12 +143,12 @@ None for the skill itself. Optional helpers in `skills/reka-rupa/scripts/`:
 
 ```
 skills/reka-rupa/
-  SKILL.md            flow, gates, precedence, checklist (about 1,300 words)
+  SKILL.md            flow, gates, precedence, checklist (about 1,600 words)
   references/         loaded on demand:
-                      project-adapter.md, design-systems.md, design-craft.md, micro-interactions.md,
-                      accessibility.md, responsive.md, copy-and-mock.md, code-quality.md,
-                      web-standards.md, fidelity-protocol.md, stack-tailwind-static.md,
-                      review.md (only with --mode=review)
+                      project-adapter.md, interview.md, design-systems.md, design-craft.md,
+                      micro-interactions.md, accessibility.md, responsive.md, copy-and-mock.md,
+                      code-quality.md, web-standards.md, fidelity-protocol.md,
+                      stack-tailwind-static.md, plan-format.md, review.md (only with --mode=review)
   scripts/            contrast.py, pixeldiff.py, check-web.py, check-reply.py,
                       parts.py, check-skill.py
 evals/                run-triggers.py, triggers.json (28 queries), fixtures/ (examples
@@ -175,10 +175,11 @@ design source forces is reported in the differences table, not fixed (Precedence
 - `parts.py list|next`: a request with more than one screen, six components, one flow or a heavy
   design-tool build is split into parts, each saved as a `smart-plan`-format plan under
   `.agents/plans/design/`; a new session continues with `parts.py next`. The plan files are the only record.
-- `check-skill.py <skill folder> [--strict] [--load]`: for editors. `--load` shows the words a run
-  loads, now and before 0.2.0 (design 4,903 / 6,048; code 5,462 / 6,607; adopt a design
-  7,680 / 8,825; adopt with the preset 8,769 / 9,914; review 6,339 / 7,017). The reference files were
-  kept whole on purpose, so the saving is per run, about 10 to 19%, not in the size of the folder.
+- `check-skill.py <skill folder> [--strict] [--load]`: for editors; it checks `SKILL.md` and all
+  fourteen reference files. `--load` shows the words a run loads, now and before 0.2.0 (design
+  6,230 / 6,615; code 6,820 / 7,205; adopt a design 8,622 / 9,452; adopt with the preset 9,710 /
+  10,540; review 7,222 / 7,584). The reference files were kept whole on purpose, so the saving is per
+  run, about 5 to 9%, not in the size of the folder.
 
 ## Which model for which step
 
@@ -201,6 +202,13 @@ description: 18 of 28 queries pass, the same as with the old description (detail
 Design runs with a small model were not repeated for 0.2.0.
 
 Tested, with a fresh agent following only the skill:
+- Guided interview and split plan format (0.4.0), one run by a fresh agent on a fixture project with an
+  empty codebase: a request for a saved-searches list and its detail panel, with no visual direction and
+  an open question about which states are needed. It asked 4 questions in one round (budget 8), each with
+  a recommended answer first, invented no answer, recorded every decision as `[user]` or `[evidence]`,
+  and wrote two part files under `.agents/plans/design/`; both pass `check-plan.py --root <project>`. It
+  stopped at the Step 3 direction gate, so no design was built. One run, not statistics; the transcript
+  and the part files are kept outside this repo.
 - Review mode on two real projects (a Vite admin app and a Next.js portfolio),
   read-only, repeated after fixes.
 - Building one small screen from a screenshot at two widths, measured against
