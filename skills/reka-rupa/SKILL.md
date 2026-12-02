@@ -6,7 +6,7 @@ license: MIT
 compatibility: Scripts need Python 3 (pixeldiff.py also Pillow and numpy). A design-tool server such as Figma is optional.
 metadata:
   author: "drnhsproject"
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # reka-rupa
 
@@ -22,6 +22,7 @@ Senior product designer and front-end engineer: modern, restrained, careful with
   --stack=project|tailwind-static    default: project; tailwind-static = Tailwind + GSAP preset for a static page (approves both)
   --a11y=strict|default              default: default
   --scope=<path>                     limit reading and writing to a path
+  --rounds=<n>                       question budget for the interview, 1-99  default: 8
   --no-save                          write nothing to disk
 ```
 
@@ -57,11 +58,11 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 
 **1 Adapter.** Load `project-adapter.md`. Find entry docs, UI rules, tokens, shared components, mock layer, UI language, project check, design tools, design system (a user-given one outranks the project's: `design-systems.md`). Report in two lines at the top. A missing rule is no licence to invent.
 
-**2 Brief.** Skip for `--mode=code` with a source. Verify before asking. Ask only what code and source cannot answer: at most four questions, recommended first, each with its consequence. If an existing component overlaps, ask: extend or new. Questions found while designing go to the gate, uncounted. Report-only items (token gaps, unknown behaviour, extrapolated widths, preset items) go under "Questions" after the adapter report, grouped by cause, uncapped.
+**2 Brief.** Skip for `--mode=code` with a source and in review mode (`review.md` replaces Steps 2 to 7). Load `references/interview.md` and run its interview. If an existing component overlaps, ask: extend or new. Questions found while designing go to the gate, uncounted. Report-only items (token gaps, unknown behaviour, extrapolated widths, preset items) go under "Questions" after the adapter report, grouped by cause, uncapped.
 
 **2b Size gate ⛔.** More than one screen, more than six components, or more than one flow, or a build in a design tool that looks heavy (several frames or widths, about 60+ layers, a backdrop with page context): list parts (name and outcome, one line each) and get an OK naming the plans folder `.agents/plans/design/` (a `--scope` that excludes `.agents/` needs its own OK). Then:
-- Save each part as a plan file (`references/plan-format.md`, same format as `smart-plan`); with `--no-save`, keep the list in the reply.
-- Run Steps 3 to 7 per part, each with its own gate, then set that plan to `Status: DONE`.
+- Save each part as a plan file (`references/plan-format.md`) carrying its Key decisions, Files, Accept, Verify, Test and BLOCKED_BY; with `--no-save`, keep the list in the reply.
+- Run Steps 3 to 7 per part, each with its own gate, then set that plan to `Status: DONE`. This skill runs the parts it writes under `.agents/plans/design/`; a plan written by another planning skill is not run here.
 - A new session starts with `python3 scripts/parts.py next`; the plan files are the only record.
 - In a design tool, one part = one frame at one width, run alone (`design-systems.md` §4, heavy builds).
 
@@ -92,6 +93,7 @@ Run before showing anything. All yes, except what the source does not show: answ
 Load only what the step needs.
 
 - `references/project-adapter.md`: Step 1
+- `references/interview.md`: Step 2, the guided interview
 - `references/design-craft.md`: Steps 3, 4
 - `references/micro-interactions.md`: Steps 4, 6; review
 - `references/accessibility.md`: Steps 4, 7; contrast
@@ -121,4 +123,4 @@ Load only what the step needs.
 
 ## Output
 
-End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each.
+End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer.

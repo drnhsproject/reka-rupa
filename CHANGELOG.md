@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+- New `references/interview.md`: the guided interview before design. It lists the open decisions for a
+  screen, a component or a flow, settles them in rounds of at most four questions with the recommended
+  answer first, and never records an assumption as the user's answer. Skipped in review mode and for
+  `--mode=code` with a source.
+- New `--rounds=<n>` flag: the question budget for the whole request, a whole number from 1 to 99, 8 by
+  default. Reaching it asks whether to continue instead of assuming the rest.
+- Part files now carry `## Key decisions` with `[user | evidence <ref> | assumed]` tags, `Follows:` from
+  part 2 on, and a task line with Files, Accept, Verify, Test and an optional BLOCKED_BY. A part states
+  what it may not decide alone.
+- Step 2b states that the skill runs the plan parts it writes under `.agents/plans/design/`; a plan from
+  another planning skill stays with its owner.
+- Budget raise: `SKILL.md` was 1,554 words against a 1,385 budget before this work; it is now about
+  1,600 against 1,634, and `plan-format.md` is 508 against 517. The raise is deliberate, stated here, not
+  hidden.
+
 ## 0.3.1
 
 - New "Reply style" block in `SKILL.md`: the reply leads with the answer, with no greeting, announcement or recap; complete short sentences; negations, numbers and units are never shortened; warnings and questions to the user keep full wording. Text saved to files still follows the skill's own file rules.

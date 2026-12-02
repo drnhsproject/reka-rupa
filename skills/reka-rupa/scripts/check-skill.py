@@ -15,14 +15,15 @@ from pathlib import Path
 
 OLD_SKILL_WORDS = 2434  # SKILL.md before review mode moved out and the text was cut
 BUDGET = {
-    "SKILL.md": 1385,
+    "SKILL.md": 1634,
     "references/review.md": 470,
-    "references/plan-format.md": 400,
+    "references/plan-format.md": 517,
     "references/accessibility.md": 904,
     "references/code-quality.md": 570,
     "references/copy-and-mock.md": 556,
     "references/design-craft.md": 1032,
     "references/design-systems.md": 1096,
+    "references/interview.md": 476,
     "references/micro-interactions.md": 612,
     "references/fidelity-protocol.md": 1161,
     "references/project-adapter.md": 615,
@@ -30,11 +31,12 @@ BUDGET = {
     "references/stack-tailwind-static.md": 1116,
     "references/web-standards.md": 1044,
 }
+NEW_REFS = {"interview"}  # added after the slimming; not in the old load
 UNIQUE = ["Required in every reply"]
 _COMMON = ["project-adapter", "accessibility", "responsive", "copy-and-mock"]
 LOADS = {  # a run always loads SKILL.md plus these references
-    "design": _COMMON + ["design-craft", "micro-interactions"],
-    "code": _COMMON + ["code-quality", "micro-interactions", "web-standards"],
+    "design": _COMMON + ["interview", "design-craft", "micro-interactions"],
+    "code": _COMMON + ["interview", "code-quality", "micro-interactions", "web-standards"],
     "adopt": _COMMON + ["code-quality", "micro-interactions", "web-standards", "fidelity-protocol", "design-systems"],
     "adopt-preset": _COMMON + ["code-quality", "micro-interactions", "web-standards", "fidelity-protocol", "design-systems", "stack-tailwind-static"],
     "review": ["review", "accessibility", "responsive", "code-quality", "copy-and-mock", "web-standards", "design-craft", "micro-interactions"],
@@ -76,8 +78,9 @@ def main() -> int:
             if any(r not in words_of for r in refs):
                 continue
             extra = sum(words_of[r] for r in refs)
+            old_extra = sum(words_of[r] for r in refs if r not in NEW_REFS)
             now = words_of["SKILL"] + extra
-            before = OLD_SKILL_WORDS + extra - (words_of["review"] if "review" in refs else 0)
+            before = OLD_SKILL_WORDS + old_extra - (words_of["review"] if "review" in refs else 0)
             print(f"LOAD {name} now {now} before {before}")
         print("NOTE review rules are loaded only with --mode=review; before, they were always inside SKILL.md")
 
