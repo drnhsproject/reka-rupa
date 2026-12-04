@@ -51,6 +51,8 @@ stay under Questions and the direction is labelled a draft.
 
 ## Delegation to smart-interview
 
-When the `smart-interview` skill is installed, hand it the decision list and take its record:
-`[user]` and `[evidence]` entries settle here; `assumed` ones are asked again under this skill's
-`--rounds` budget. Otherwise run this procedure inline. Either way the reply lists what stayed open.
+When the `smart-interview` skill is installed, hand it the decision list with this request's
+`--rounds=<n>` budget and take its record: `[user]` and `[evidence]` entries settle here; count
+the questions it asked toward `--rounds`, and ask `assumed` entries again only within the remaining
+budget (or stop at the checkpoint). Otherwise run this procedure inline. Either way the reply lists
+what stayed open.

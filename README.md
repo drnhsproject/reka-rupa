@@ -177,7 +177,7 @@ design source forces is reported in the differences table, not fixed (Precedence
   `.agents/plans/design/`; a new session continues with `parts.py next`. The plan files are the only record.
 - `check-skill.py <skill folder> [--strict] [--load]`: for editors; it checks `SKILL.md` and all
   fourteen reference files. `--load` shows the words a run loads, now and before 0.2.0 (design
-  6,230 / 6,615; code 6,820 / 7,205; adopt a design 8,622 / 9,452; adopt with the preset 9,710 /
+  6,247 / 6,615; code 6,837 / 7,205; adopt a design 8,622 / 9,452; adopt with the preset 9,710 /
   10,540; review 7,222 / 7,584). The reference files were kept whole on purpose, so the saving is per
   run, about 5 to 9%, not in the size of the folder.
 
@@ -202,13 +202,15 @@ description: 18 of 28 queries pass, the same as with the old description (detail
 Design runs with a small model were not repeated for 0.2.0.
 
 Tested, with a fresh agent following only the skill:
-- Guided interview and split plan format (0.4.0), one run by a fresh agent on a fixture project with an
-  empty codebase: a request for a saved-searches list and its detail panel, with no visual direction and
-  an open question about which states are needed. It asked 4 questions in one round (budget 8), each with
-  a recommended answer first, invented no answer, recorded every decision as `[user]` or `[evidence]`,
-  and wrote two part files under `.agents/plans/design/`; both pass `check-plan.py --root <project>`. It
-  stopped at the Step 3 direction gate, so no design was built. One run, not statistics; the transcript
-  and the part files are kept outside this repo.
+- Guided interview, `--rounds=4` checkpoint, and self-executed part (0.4.0), one run by a fresh agent
+  on a fixture project with an empty codebase (`--source=none --mode=both --rounds=4`): a saved-searches
+  list and detail panel request with no direction or state list. It asked 4 questions in Round 1, hit
+  the `--rounds=4` checkpoint with 2 unanswered choices kept under Questions (zero silent assumptions),
+  wrote two part files under `.agents/plans/design/` (both pass `check-plan.py --root <project>`),
+  and executed Part 1 through Steps 3–7 (`check-web.py` OK, `contrast.py` 13 pairs PASS, `check-reply.py` OK)
+  to `Status: DONE`, with `parts.py next` advancing to Part 2 (`Status: DRAFT`). Part 2 was not
+  executed, and macOS headless Chrome clamped `375px` to `500px`. One run, not statistics; the
+  transcript and part files are kept outside this repo.
 - Review mode on two real projects (a Vite admin app and a Next.js portfolio),
   read-only, repeated after fixes.
 - Building one small screen from a screenshot at two widths, measured against
