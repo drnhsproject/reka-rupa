@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- Fix guided interview delegation in `references/interview.md`: pass the request's `--rounds=<n>`
+  budget to `smart-interview`, count the questions it asked toward `--rounds`, and re-ask `assumed`
+  entries only within the remaining budget (or stop at the checkpoint).
+- Update `README.md` `--load` word counts (`design 6,247 / 6,615`, `code 6,837 / 7,205`) and record
+  the 0.4.0 walkthrough covering the `--rounds=4` budget checkpoint and Part 1 execution to
+  `Status: DONE`.
+
 ## 0.4.0
 
 - New `references/interview.md`: the guided interview before design. It lists the open decisions for a
