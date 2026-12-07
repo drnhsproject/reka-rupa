@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.2
+
+- New `scripts/fetch-images.py`: fetches free commercial-licence reference photos from Openverse
+  without an API key (`--count 3`, `--min-width 800`, `--dry-run`), validates image magic bytes and
+  5 MB limit, skips existing files, and writes `CREDITS.md`.
+- `references/design-craft.md` (§7) and `SKILL.md` (Steps 3, 4, 6, Output): propose keywords and count
+  at the Direction gate (uncounted against `--rounds`), label fetched photos as placeholders, name
+  `CREDITS.md`, and remind the user to confirm licences before launch.
+- `scripts/check-web.py`: reject remote `http://`/`https://` image URLs in `<img>` `src` and CSS
+  `url(...)`; added a remote-image fixture case to `evals/fixtures/web-bad/index.html` (25 → 26).
+- Budget raise: `SKILL.md` budget raised from 1,634 to 1,671 words (`check-skill.py --strict` OK).
+
 ## 0.4.1
 
 - Fix guided interview delegation in `references/interview.md`: pass the request's `--rounds=<n>`
