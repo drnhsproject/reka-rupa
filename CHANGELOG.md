@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.4
+
+- Curated local photo catalog `scripts/photos.json` (10 categories, 40 verified non-ND Wikimedia Commons
+  entries: `workspace`, `coffee`, `architecture`, `nature`, `portrait`, `food`, `product`, `interior`,
+  `team`, `abstract`) checked before Openverse fallback; `scripts/fetch-images.py` gains
+  `--orientation`, default `ND` licence exclusion, ready-to-use `UI-CREDIT:` output, and
+  `--validate-catalog`.
+- Deterministic visual direction catalog `scripts/directions.json` (7 presets) and
+  `scripts/pick-direction.py` (`--list`, `--query`, `--screen`) for Step 3 dials, composition,
+  decoration doses, and anti-patterns while preserving project-token precedence.
+- `scripts/check-web.py` gains missing local image path checks, mechanical sloplint (placeholder copy,
+  generic/filename `alt` text, decorative emoji/sparkle/robot glyphs), and automatic `CREDITS.md` UI
+  attribution verification for `CC BY` / `CC BY-SA` photos (`web-bad` 26 → 32).
+- Fixed word budgets kept unchanged (`check-skill.py --strict` OK at 12,170 total words).
+
+## 0.4.3
+
+- Small-model consistency improvements (`REKARUPA-FEAT-DESIGN-002`): moved `smart-interview`
+  delegation ahead of inline rounds in `references/interview.md`, required interactive question-tool
+  usage with plain-text fallback, added explicit target platform (`web-only`, `mobile-only`,
+  `responsive all`) to Screen inventory, split `SKILL.md` Steps 4 and 7 into concise single-action
+  bullets, and scoped `scripts/check-reply.py` to `--stack` or automated runs while keeping strict
+  word budgets fixed.
+
 ## 0.4.2
 
 - New `scripts/fetch-images.py`: fetches free commercial-licence reference photos from Openverse
