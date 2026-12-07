@@ -25,12 +25,12 @@ text. If the project is silent, ask once.
 - Vague attribution: "experts say", "studies show", with no source.
 - Openers and closers that add nothing: "Let's dive in", "Here's the
   thing", "I hope this helps".
-- Forced triplets, "not just X, it's Y", dramatic fragments, and slogans that
-  fit any product.
+- Forced triplets, "not just X, it's Y" ("bukan sekadar X, melainkan Y"), dramatic
+  fragments, and slogans that fit any product.
 - Fake candour ("Honestly?"), actorless passives ("mistakes were made"),
   and software that "understands" or "wants".
 - Emoji and decorative symbols inside UI text.
-- ALL CAPS emphasis and decorative dashes.
+- ALL CAPS emphasis and em-dashes (`—`; use commas, periods, or parentheses; en-dashes for ranges).
 - Lorem ipsum, "Test 123", "John Doe", "example@email.com" in a place a real
   value belongs.
 

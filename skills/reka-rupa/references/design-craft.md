@@ -54,11 +54,12 @@ Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens al
 | Radius | a few values from the scale, applied by role (input, card, sheet); not one pill shape on everything |
 | Shadow | marks elevation only; most surfaces sit flat |
 | Glow | at most one or two focus accents, otherwise none |
-| Glass / blur | an accent on one or two surfaces, never every surface |
+| Glass / blur | accent on at most two surfaces, never every surface |
 | Gradient | only when it separates hierarchy, with the reason known; never the default blue-to-purple wash |
-| Patterns and grids as background | only when they are part of the product's identity |
+| Background patterns | only when part of the product's identity |
 | Left colour stripe | only when it encodes a real state |
 | Status dot | only when it marks a real state; no glow, no endless pulse |
+| Badge / eyebrow | real status or count only; no hero pill above headings |
 
 ## 6. Layout
 
