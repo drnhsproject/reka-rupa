@@ -14,8 +14,7 @@ Set three dials before drawing, from the brief or the existing product:
 | Rhythm | uniform sections | consistent with a few breaks | varied compositions |
 | Motion | none beyond state feedback | transitions and reveals | choreographed |
 
-Hold the same values from the first screen to the last. A product with no
-stated direction gets low/low/low and is labelled a draft.
+Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens always win). Hold values across screens; unstated direction gets low/low/low as draft.
 
 ## 2. Hierarchy
 
@@ -82,7 +81,7 @@ stated direction gets low/low/low and is labelled a draft.
 - No sparkle or robot glyphs as a stand-in for "smart"; no emoji as
   decoration in UI text.
 - Illustrations and photos must relate to the content; otherwise omit them.
-- **Reference photos:** propose keywords and count (default 3) at the Direction gate, uncounted against `--rounds`. After approval, run `scripts/fetch-images.py` into `assets/images/` or the project's images folder (ask if none). On failure, use neutral placeholder boxes. Label photos as placeholders, name `CREDITS.md`, and ask the user to confirm licences before launch.
+- **Reference photos:** propose keywords, count (default 3), and orientation (`landscape`/`portrait`/`square`) at Direction, uncounted against `--rounds`. Preview with `--dry-run`, then run `scripts/fetch-images.py` into `assets/images/` (ask if none); fall back to neutral boxes on failure. Label placeholders, name `CREDITS.md`, render UI credit for CC BY/SA, keep CC0/PDM out of UI.
 
 ## 8. States
 

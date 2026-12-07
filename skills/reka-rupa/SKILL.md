@@ -66,12 +66,12 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 - A new session starts with `python3 scripts/parts.py next`; the plan files are the only record.
 - In a design tool, one part = one frame at one width, run alone (`design-systems.md` §4, heavy builds).
 
-**3 Direction ⛔.** Skip for `--mode=code` with a source, or when the source fixes the direction. One-line read: "Reading this as: `<screen kind>` for `<audience>`, `<visual language>`, energy `<calm|balanced|bold>`, rhythm `<uniform|varied>`, motion `<none|subtle|expressive>`." Then one direction (palette from existing tokens, hierarchy, focal point, composition) and one rejected alternative in a line. For `--target=component`, Steps 3 and 5 merge into one gate after the design is shown, carrying the read, the design and open questions (a rejected alternative only for a real fork). If photos help, propose keywords and count (uncounted against `--rounds`; `design-craft.md` §7).
+**3 Direction ⛔.** Skip for `--mode=code` with a source, or when the source fixes the direction. Use `scripts/pick-direction.py` for presets and anti-patterns (project tokens still win). One-line read: "Reading this as: `<screen kind>` for `<audience>`, `<visual language>`, energy `<calm|balanced|bold>`, rhythm `<uniform|varied>`, motion `<none|subtle|expressive>`." Then one direction (palette from existing tokens, hierarchy, focal point, composition) and one rejected alternative in a line. For `--target=component`, Steps 3 and 5 merge into one gate after the design is shown, carrying the read, the design and open questions (a rejected alternative only for a real fork). If photos help, propose keywords, count, and orientation (uncounted against `--rounds`; `design-craft.md` §7).
 
 **4 Design.** Skip for `--mode=code`.
 - Load `design-craft.md` and `micro-interactions.md`.
 - Build in the connected tool, or write a text spec (`design-craft.md` §12) with `--source=none`.
-- Fetch approved photos with `scripts/fetch-images.py`.
+- Preview (`--dry-run`) and fetch approved photos with `scripts/fetch-images.py`.
 - Show every state (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
 - Run the checklist, then screenshot and inspect each target width; name claimed elements by node id read back (no tool: describe layout per width).
 
@@ -134,4 +134,4 @@ Load only what the step needs.
 
 ## Output
 
-End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, and ask to confirm licences before launch.
+End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, show UI credit for CC BY/SA (not CC0), and ask to confirm licences before launch.
