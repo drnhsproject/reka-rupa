@@ -15,7 +15,7 @@ from pathlib import Path
 
 OLD_SKILL_WORDS = 2434  # SKILL.md before review mode moved out and the text was cut
 BUDGET = {
-    "SKILL.md": 1634,
+    "SKILL.md": 1671,
     "references/review.md": 470,
     "references/plan-format.md": 517,
     "references/accessibility.md": 904,

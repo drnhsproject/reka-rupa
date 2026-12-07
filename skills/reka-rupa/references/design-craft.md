@@ -82,6 +82,7 @@ stated direction gets low/low/low and is labelled a draft.
 - No sparkle or robot glyphs as a stand-in for "smart"; no emoji as
   decoration in UI text.
 - Illustrations and photos must relate to the content; otherwise omit them.
+- **Reference photos:** propose keywords and count (default 3) at the Direction gate, uncounted against `--rounds`. After approval, run `scripts/fetch-images.py` into `assets/images/` or the project's images folder (ask if none). On failure, use neutral placeholder boxes. Label photos as placeholders, name `CREDITS.md`, and ask the user to confirm licences before launch.
 
 ## 8. States
 

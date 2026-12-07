@@ -49,6 +49,14 @@ CSS_ANIM = re.compile(r"@keyframes\b|(?<![\w-])animation\s*:", re.I)
 TW_ANIM = re.compile(r"(?<![\w-])((?:[\w\[\]-]+:)*)animate-([\w\[\]-]+)")
 MOTION_GUARD = re.compile(r"prefers-reduced-motion", re.I)
 FIX_COLOUR = "use a token (var(--...)) or propose a new token"
+IMG_REMOTE_SRC = re.compile(r"\ssrc\s*=\s*[\"'](https?://[^\"']+)[\"']", re.I)
+IMG_REMOTE_SRCSET = re.compile(r"\ssrcset\s*=\s*[\"'][^\"']*(https?://[^\s,\"']+)", re.I)
+CSS_REMOTE_URL = re.compile(
+    r"(?<![\w-])(?:background(?:-image)?|list-style(?:-image)?|border-image(?:-source)?|"
+    r"(?:-webkit-)?mask(?:-image)?|content|cursor)\s*:[^;{}]*url\(\s*[\"']?(https?://[^)\"'\s]+)[\"']?\s*\)",
+    re.I,
+)
+FIX_REMOTE_IMG = "fetch the image with scripts/fetch-images.py and use the local path"
 
 
 def raw_colours(value: str) -> list:
@@ -134,6 +142,9 @@ def check_css(rel: str, text: str, base: int, fails: list, colour: bool = True) 
                 fails.append(f"FAIL {rel}:{n} | 'transition: all' | FIX: list the properties, transform and opacity only (micro-interactions.md)")
             else:
                 fails.append(f"FAIL {rel}:{n} | '{m.group(1)}' is animated | FIX: animate transform or opacity instead (micro-interactions.md)")
+    for m in CSS_REMOTE_URL.finditer(bare):
+        n = base + bare.count("\n", 0, m.start())
+        fails.append(f"FAIL {rel}:{n} | remote url({m.group(1)}) in CSS | FIX: {FIX_REMOTE_IMG}")
     for n, ln in enumerate(lines, base):
         for q in MEDIA.finditer(ln):
             for v in PX_VALUE.finditer(q.group(0)):
@@ -229,6 +240,9 @@ def main() -> int:
                     fails.append(f"FAIL {rel}:{ln} | <img> has no {attr} | FIX: add {attr}" + (" that describes the image" if attr == "alt" else " with the real size"))
             if i == 0 and re.search(r"loading\s*=\s*[\"']lazy", tag, re.I):
                 fails.append(f"FAIL {rel}:{ln} | the first image is lazy | FIX: remove loading=\"lazy\" from the image above the fold")
+            remote = IMG_REMOTE_SRC.search(tag) or IMG_REMOTE_SRCSET.search(tag)
+            if remote:
+                fails.append(f"FAIL {rel}:{ln} | remote image '{remote.group(1)}' | FIX: {FIX_REMOTE_IMG}")
         for m in re.finditer(r"href\s*=\s*[\"']#[\"']", text):
             fails.append(f"FAIL {rel}:{line_of(m.start())} | placeholder link href=\"#\" | FIX: point it to a real page or list it under Questions")
         h1 = len(re.findall(r"<h1\b", text, re.I))

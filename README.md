@@ -134,7 +134,7 @@ None for the skill itself. Optional helpers in `skills/reka-rupa/scripts/`:
 
 - `contrast.py`: Python 3 only (WCAG contrast, with alpha blending).
 - `pixeldiff.py`: Python 3, Pillow and numpy (per-region screenshot diff).
-- `check-web.py`, `check-reply.py`, `parts.py`: Python 3 only (see "Scripts").
+- `check-web.py`, `check-reply.py`, `parts.py`, `fetch-images.py`: Python 3 only (see "Scripts"; `fetch-images.py` needs network access to Openverse).
 - `check-skill.py`: Python 3 only; for people who edit this skill (size guard, load report).
 - A design-tool server (for example Figma) is optional and only needed for
   design mode with a live source.
@@ -150,7 +150,7 @@ skills/reka-rupa/
                       code-quality.md, web-standards.md, fidelity-protocol.md,
                       stack-tailwind-static.md, plan-format.md, review.md (only with --mode=review)
   scripts/            contrast.py, pixeldiff.py, check-web.py, check-reply.py,
-                      parts.py, check-skill.py
+                      parts.py, check-skill.py, fetch-images.py
 evals/                run-triggers.py, triggers.json (28 queries), fixtures/ (examples
                       each checker must pass or fail)
 ```
@@ -168,8 +168,11 @@ Fix by the `FIX` text and rerun until the last line is `OK`. A failure that the 
 design source forces is reported in the differences table, not fixed (Precedence in `SKILL.md`).
 
 - `check-web.py <folder> [--tokens <file>]`: inline `style`, px in layout and media queries,
-  images without alt or size, a lazy first image, `href="#"`, one `<h1>` and `<title>`, raw colours,
+  images without alt or size, a lazy first image, remote image URLs (`http://`/`https://`), `href="#"`, one `<h1>` and `<title>`, raw colours,
   and motion: `transition: all`, animated layout properties, animation with no reduced-motion guard.
+- `fetch-images.py <query> --out <dir> [--count 3] [--min-width 800] [--dry-run]`: fetches free
+  commercial-licence photos from Openverse without an API key and writes `CREDITS.md`. Needs network
+  access; licences are per file and must be confirmed before launch.
 - `check-reply.py <file> [--source] [--stack tailwind-static]`: the final reply carries the adapter
   lines, the differences table and the preset's required items. It checks presence, not correctness.
 - `parts.py list|next`: a request with more than one screen, six components, one flow or a heavy
@@ -177,8 +180,8 @@ design source forces is reported in the differences table, not fixed (Precedence
   `.agents/plans/design/`; a new session continues with `parts.py next`. The plan files are the only record.
 - `check-skill.py <skill folder> [--strict] [--load]`: for editors; it checks `SKILL.md` and all
   fourteen reference files. `--load` shows the words a run loads, now and before 0.2.0 (design
-  6,247 / 6,615; code 6,837 / 7,205; adopt a design 8,622 / 9,452; adopt with the preset 9,710 /
-  10,540; review 7,222 / 7,584). The reference files were kept whole on purpose, so the saving is per
+  6,335 / 6,666; code 6,874 / 7,205; adopt a design 8,659 / 9,452; adopt with the preset 9,747 /
+  10,540; review 7,310 / 7,635). The reference files were kept whole on purpose, so the saving is per
   run, about 5 to 9%, not in the size of the folder.
 
 ## Which model for which step
