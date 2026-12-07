@@ -1,0 +1,198 @@
+[
+  {
+    "id": "editorial-calm",
+    "name": "Editorial Calm",
+    "screen_kinds": ["landing", "blog", "article", "marketing", "magazine"],
+    "keywords": ["editorial", "writing", "publishing", "content", "story", "essay", "journal"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Single-column reading measure (60-68ch) anchored by an asymmetric lead headline, generous vertical breathing room between sections, and one dominant focal visual.",
+    "decoration_doses": {
+      "radius": "small (0.25rem-0.5rem) or sharp editorial frames; never pill cards",
+      "shadow": "none on body cards; hairline borders for separation",
+      "surface": "matte paper-like neutral surfaces without glass blur",
+      "accent": "single restrained accent on primary CTA and active section links only"
+    },
+    "anti_patterns": [
+      "Avoid generic 3-column icon-in-circle feature grids",
+      "Avoid purple/blue gradient hero washes or fake social proof counters",
+      "Avoid uniform card heights crammed with decorative badges"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "warm off-white base, deep ink primary text, muted stone hairline, one muted terracotta or forest accent",
+      "typography_pairing": "high-contrast serif display + crisp sans body"
+    }
+  },
+  {
+    "id": "technical-utility",
+    "name": "Technical Utility",
+    "screen_kinds": ["dashboard", "settings", "docs", "admin", "form"],
+    "keywords": ["saas", "developer", "devtools", "api", "documentation", "b2b", "console", "workspace"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Structured grid with predictable left navigation or top bar, high-clarity scannable tables/forms, and deciding fields placed first.",
+    "decoration_doses": {
+      "radius": "tight (0.375rem) across inputs, panels, and buttons",
+      "shadow": "flat surfaces with 1px borders; shadow reserved for popovers/menus",
+      "surface": "clean stepped neutral layers for hierarchy without blur",
+      "accent": "one crisp functional accent for primary actions and active focus rings"
+    },
+    "anti_patterns": [
+      "Avoid sparkle/robot AI icons or decorative terminal mockups without real data",
+      "Avoid neon dark-mode glows behind standard stat cards",
+      "Avoid pulsing status dots on healthy idle indicators"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "cool slate neutral base, crisp charcoal text, subtle border gray, one cobalt or indigo functional accent",
+      "typography_pairing": "clean geometric or neo-grotesque sans + tabular monospace for IDs and metrics only"
+    }
+  },
+  {
+    "id": "warm-craft",
+    "name": "Warm Craft",
+    "screen_kinds": ["landing", "storefront", "menu", "booking", "hospitality"],
+    "keywords": ["coffee", "cafe", "bakery", "food", "restaurant", "craft", "artisan", "shop", "local"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Editorial split hero with real product/space photography, tactile section cadence pairing image plates with concise price/detail lists, and clear booking/order CTA.",
+    "decoration_doses": {
+      "radius": "soft modest radius (0.5rem-0.75rem) on photo frames and cards",
+      "shadow": "minimal warm ambient shadow on elevated interactive cards only",
+      "surface": "warm cream and sand neutrals with natural contrast",
+      "accent": "one earthy brand accent reserved for primary booking/order action"
+    },
+    "anti_patterns": [
+      "Avoid stock SaaS pricing tables or fake '+42% satisfaction' metrics",
+      "Avoid generic star-rating badges and stock avatar testimonial carousels",
+      "Avoid busy background patterns behind menu or price text"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "warm linen base, espresso dark text, oat secondary surface, roasted amber or olive accent",
+      "typography_pairing": "humanist serif headings + warm readable sans body"
+    }
+  },
+  {
+    "id": "high-contrast-minimal",
+    "name": "High-Contrast Minimal",
+    "screen_kinds": ["landing", "product", "pricing", "auth", "checkout"],
+    "keywords": ["fintech", "minimal", "luxury", "ecommerce", "login", "signup", "billing", "clean"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Strict focal hierarchy with generous negative space, crisp typographic contrast, and isolated primary decision zone free of competing links.",
+    "decoration_doses": {
+      "radius": "consistent minimal radius (0.25rem-0.5rem) or clean 0rem geometry",
+      "shadow": "almost none; separation achieved through contrast and whitespace",
+      "surface": "stark light/dark alternating bands with zero clutter",
+      "accent": "single decisive accent on the main conversion button"
+    },
+    "anti_patterns": [
+      "Avoid multi-stop rainbow gradients on headings or buttons",
+      "Avoid floating glassmorphism cards stacked over busy illustrations",
+      "Avoid overcrowding auth or checkout screens with marketing sidebars"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "pure neutral white/off-black base, high-contrast ink, light ash border, one vivid emerald or electric blue accent",
+      "typography_pairing": "grotesque sans display + neutral sans body"
+    }
+  },
+  {
+    "id": "studio-showcase",
+    "name": "Studio Showcase",
+    "screen_kinds": ["portfolio", "showcase", "landing", "gallery"],
+    "keywords": ["agency", "studio", "design", "creative", "architecture", "case-study", "brand"],
+    "dials": {
+      "energy": "bold",
+      "rhythm": "varied",
+      "motion": "expressive"
+    },
+    "composition": "Asymmetric gallery cadence with scale contrast between full-bleed lead case studies and compact metadata indices.",
+    "decoration_doses": {
+      "radius": "sharp (0rem-0.25rem) to let imagery carry visual weight",
+      "shadow": "none; rely on full-bleed photography and negative space",
+      "surface": "neutral gallery canvas so client work keeps true colour",
+      "accent": "rare accent used strictly for active index markers and contact CTA"
+    },
+    "anti_patterns": [
+      "Avoid identical 3-up uniform thumbnail cards with centered 'View Project' buttons",
+      "Avoid endless looping marquee banners or scroll-jacking animations",
+      "Avoid generic gradient blobs behind case-study titles"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "neutral gallery off-white or deep charcoal base, muted gray captions, one signature accent",
+      "typography_pairing": "expressive display sans or editorial serif + quiet sans body"
+    }
+  },
+  {
+    "id": "operational-dense",
+    "name": "Operational Dense",
+    "screen_kinds": ["dashboard", "table", "analytics", "workspace", "inbox"],
+    "keywords": ["crm", "erp", "operations", "monitoring", "finance", "data", "metrics", "saas", "internal"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Question-led metric summary strip above a wide scannable table or split detail drawer, prioritizing alignment and density over decoration.",
+    "decoration_doses": {
+      "radius": "compact (0.25rem-0.375rem) to preserve usable viewport area",
+      "shadow": "flat 1px bordered panels; elevation only for overlays and drawers",
+      "surface": "low-glare neutral surfaces with clear row hover/selected states",
+      "accent": "functional accent for primary filter/action; semantic colours strictly for real status"
+    },
+    "anti_patterns": [
+      "Avoid oversized KPI cards with decorative sparklines that answer no question",
+      "Avoid colourful left-border stripes on cards unless encoding a real state",
+      "Avoid hiding key deciding columns behind horizontal scroll or hover tooltips"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "cool neutral gray base, pure white data panels, semantic status tokens, single primary blue accent",
+      "typography_pairing": "high-legibility UI sans with tabular numerals"
+    }
+  },
+  {
+    "id": "consumer-friendly",
+    "name": "Consumer Friendly",
+    "screen_kinds": ["mobile", "onboarding", "app", "feed", "profile"],
+    "keywords": ["consumer", "social", "health", "education", "learning", "travel", "community", "personal"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Clear single-task progression with large tap targets, prominent focal card or progress anchor, and lightweight bottom/top navigation.",
+    "decoration_doses": {
+      "radius": "friendly medium radius (0.75rem-1rem) for interactive cards; standard 0.5rem inputs",
+      "shadow": "soft single-step shadow on primary floating actions only",
+      "surface": "bright breathable neutral base with gentle tinted grouping",
+      "accent": "warm approachable primary accent for main progression CTA"
+    },
+    "anti_patterns": [
+      "Avoid pill-shaped radius on every single container and badge",
+      "Avoid celebratory emoji clutter or fake streak gamification",
+      "Avoid cramming secondary settings into primary onboarding steps"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "clean warm-white base, soft tint surface, dark slate ink, one lively teal or coral accent",
+      "typography_pairing": "rounded or humanist sans headings + clear readable sans body"
+    }
+  }
+]

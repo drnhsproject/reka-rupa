@@ -4,9 +4,13 @@
 Usage: check-web.py <folder> [--tokens <file>]...
 Scans *.html and *.css (not node_modules, .git, dist, build). Checks: inline style="...", px in layout
 properties (css and <style> blocks) and in Tailwind arbitrary values, <img> without
-alt/width/height, loading="lazy" on the first image, href="#", not exactly one <h1>,
-a missing <title>, and motion: `transition: all` / `transition-all`, a transition or animation on a
-layout property, and animation (@keyframes, animation:) with no prefers-reduced-motion in the folder, and an animate-* class without motion-safe:/motion-reduce:. Media-query widths must be rem or em (px is flagged, as in
+alt/width/height, missing local image files, remote images, generic/filename alt text,
+loading="lazy" on the first image, placeholder copy (Lorem ipsum, John Doe, Test 123,
+example@email.com), decorative emoji in visible UI text, href="#", not exactly one <h1>,
+a missing <title>, CREDITS.md UI attribution for CC BY/CC BY-SA images, and motion:
+`transition: all` / `transition-all`, a transition or animation on a layout property, and
+animation (@keyframes, animation:) with no prefers-reduced-motion in the folder, and an
+animate-* class without motion-safe:/motion-reduce:. Media-query widths must be rem or em (px is flagged, as in
 web-standards.md), also Tailwind min-[..px]: and max-[..px]: variants. Hairlines
 (borders, outlines), shadows, 0px and 1px are allowed. A raw colour (#hex, rgb(), hsl()) in
 a declaration, or in a Tailwind class such as bg-[#fff], is flagged unless the line defines a
@@ -15,6 +19,7 @@ A file over 2 MB is not scanned (FAIL line). Failure lines: FAIL <file>:<line> |
 A FAIL that the design source or the project forces is reported in the differences table, not fixed.
 """
 import bisect
+import html
 import os
 import re
 import sys
@@ -50,6 +55,7 @@ TW_ANIM = re.compile(r"(?<![\w-])((?:[\w\[\]-]+:)*)animate-([\w\[\]-]+)")
 MOTION_GUARD = re.compile(r"prefers-reduced-motion", re.I)
 FIX_COLOUR = "use a token (var(--...)) or propose a new token"
 IMG_REMOTE_SRC = re.compile(r"\ssrc\s*=\s*[\"'](https?://[^\"']+)[\"']", re.I)
+IMG_SRC = re.compile(r"\ssrc\s*=\s*[\"']([^\"']+)[\"']", re.I)
 IMG_REMOTE_SRCSET = re.compile(r"\ssrcset\s*=\s*[\"'][^\"']*(https?://[^\s,\"']+)", re.I)
 CSS_REMOTE_URL = re.compile(
     r"(?<![\w-])(?:background(?:-image)?|list-style(?:-image)?|border-image(?:-source)?|"
@@ -57,6 +63,97 @@ CSS_REMOTE_URL = re.compile(
     re.I,
 )
 FIX_REMOTE_IMG = "fetch the image with scripts/fetch-images.py and use the local path"
+PLACEHOLDER_TEXT = re.compile(r"\b(?:lorem\s+ipsum|john\s+doe|test\s+123)\b|example@email\.com", re.I)
+IMG_ALT = re.compile(r"""\salt\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+GENERIC_ALT = re.compile(r"^(?:image|img|logo|photo|picture|icon|placeholder|banner|avatar)$", re.I)
+FILENAME_ALT = re.compile(r"\.(?:jpe?g|png|webp|gif|svg|avif)$", re.I)
+DECORATIVE_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u26FF\u2728]")
+
+
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def _blank_keep_newlines(s: str) -> str:
+    return re.sub(r"[^\n]", " ", s)
+
+
+def visible_html_text(text: str) -> str:
+    """Blank scripts, styles, comments, and tags in one O(n) pass while preserving newlines."""
+    low, n, pos, out, has_gt = text.translate(_ASCII_LOWER), len(text), 0, [], True
+    while pos < n:
+        i = low.find("<", pos)
+        if i < 0:
+            out.append(text[pos:])
+            break
+        if i > pos:
+            out.append(text[pos:i])
+        if low.startswith("<!--", i):
+            end = low.find("-->", i + 4)
+            stop = (end + 3) if end >= 0 else n
+            out.append(_blank_keep_newlines(text[i:stop]))
+            pos = stop
+            continue
+        matched_block = False
+        for tag in ("script", "style"):
+            k = len(tag) + 1
+            if low.startswith(f"<{tag}", i) and (i + k == n or low[i + k] in " \t\r\n/>"):
+                gt = low.find(">", i + k) if has_gt else -1
+                end = low.find(f"</{tag}", gt + 1) if gt >= 0 else -1
+                gt2 = low.find(">", end + len(tag) + 2) if end >= 0 else -1
+                stop = (gt2 + 1) if gt2 >= 0 else n
+                out.append(_blank_keep_newlines(text[i:stop]))
+                pos = stop
+                matched_block = True
+                break
+        if matched_block:
+            continue
+        gt = low.find(">", i + 1) if has_gt else -1
+        if gt >= 0:
+            out.append(_blank_keep_newlines(text[i:gt + 1]))
+            pos = gt + 1
+        else:
+            has_gt = False
+            nxt = [p for p in (low.find("<!--", i + 1), low.find("<script", i + 1), low.find("<style", i + 1)) if p >= 0]
+            stop = min(nxt) if nxt else n
+            out.append(text[i:stop])
+            pos = stop
+    return "".join(out)
+
+
+def parse_credits_md(credits_path: Path, root: Path, root_real: Path, fails: list) -> list:
+    """Parse CREDITS.md pipe-table rows requiring CC BY or CC BY-SA UI attribution."""
+    if not credits_path.resolve().is_relative_to(root_real) or not credits_path.is_file():
+        return []
+    credits_rel = credits_path.relative_to(root).as_posix()
+    sz = credits_path.stat().st_size
+    if sz > MAX_BYTES:
+        fails.append(f"FAIL {credits_rel}:1 | CREDITS.md is {sz} bytes, too large to scan | FIX: split or trim CREDITS.md")
+        return []
+    entries = []
+    for raw in credits_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line.startswith("|") or re.match(r"^\|\s*:?-{2,}", line):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 4 or (cells[0].lower() == "file" and cells[2].lower() == "creator"):
+            continue
+        file_name, creator, licence = cells[0], cells[2], cells[3]
+        up = licence.upper()
+        if not file_name or up.startswith(("CC0", "PDM")) or "PUBLIC DOMAIN" in up:
+            continue
+        if not re.search(r"\bBY(?:-SA)?\b", up):
+            continue
+        resolved = (credits_path.parent / file_name).resolve()
+        if not resolved.is_relative_to(root_real):
+            continue
+        entries.append({
+            "file": file_name,
+            "creator": creator,
+            "licence": licence,
+            "resolved": resolved,
+            "credits_rel": credits_rel,
+        })
+    return entries
 
 
 def raw_colours(value: str) -> list:
@@ -87,7 +184,7 @@ def tw_px(text: str):
 
 def style_blocks(text: str):
     """Yield (offset, css) for each <style> block; an unclosed block ends the search."""
-    low, pos = text.lower(), 0
+    low, pos = text.translate(_ASCII_LOWER), 0
     while True:
         a = low.find("<style", pos)
         gt = low.find(">", a) if a >= 0 else -1
@@ -184,15 +281,20 @@ def main() -> int:
     if not root.is_dir():
         print(f"FAIL {root} | not a folder | FIX: pass the folder that holds index.html")
         return 1
+    root_real = root.resolve()
     skip = {"node_modules", ".git", "dist", "build"}
     files = []
+    credits_files = []
     for cur, dirs, names in os.walk(root):
         dirs[:] = [d for d in dirs if d not in skip]
         files += [Path(cur) / n for n in names if n.endswith((".html", ".css"))]
+        credits_files += [Path(cur) / n for n in names if n == "CREDITS.md"]
     files.sort()
+    credits_files.sort()
     fails: list = []
     n_html = n_css = n_img = 0
     anims, guarded = [], False
+    html_pages = []
     for f in files:
         rel = f.relative_to(root).as_posix()
         if f.stat().st_size > MAX_BYTES:
@@ -209,6 +311,11 @@ def main() -> int:
             continue
         n_html += 1
         colour = f.resolve() not in tokens
+        visible = visible_html_text(text)
+        for m in PLACEHOLDER_TEXT.finditer(visible):
+            fails.append(f"FAIL {rel}:{line_of(m.start())} | placeholder text '{m.group(0)}' | FIX: replace with realistic mock data (copy-and-mock.md)")
+        for m in DECORATIVE_EMOJI.finditer(visible):
+            fails.append(f"FAIL {rel}:{line_of(m.start())} | decorative emoji '{m.group(0)}' in UI text | FIX: remove decorative emoji from UI text (copy-and-mock.md, design-craft.md)")
         for m in re.finditer(r"\sstyle\s*=\s*[\"']", text):
             fails.append(f"FAIL {rel}:{line_of(m.start())} | inline style attribute | FIX: move the value to a class; only a value set at run time may use element.style.setProperty")
         for m in TW_TRANSITION_ALL.finditer(text):
@@ -233,16 +340,37 @@ def main() -> int:
                 fails.append(f"FAIL {rel}:{line_of(m.start())} | '{m.group(1)}:' variant uses px | FIX: use [{rem(m.group(2))}] or a Tailwind breakpoint such as md:")
         imgs = list(find_imgs(text))
         n_img += len(imgs)
+        local_imgs = []
         for i, (pos, tag) in enumerate(imgs):
             ln = line_of(pos)
             for attr in ("alt", "width", "height"):
                 if not re.search(rf"\s{attr}\s*=", tag, re.I):
                     fails.append(f"FAIL {rel}:{ln} | <img> has no {attr} | FIX: add {attr}" + (" that describes the image" if attr == "alt" else " with the real size"))
+            m_alt = IMG_ALT.search(tag)
+            if m_alt:
+                alt_val = (m_alt.group(1) if m_alt.group(1) is not None else m_alt.group(2)).strip()
+                if alt_val and (GENERIC_ALT.fullmatch(alt_val) or FILENAME_ALT.search(alt_val)):
+                    fails.append(f"FAIL {rel}:{ln} | generic or filename alt='{alt_val}' | FIX: describe what the image shows, or use alt=\"\" if decorative (web-standards.md)")
             if i == 0 and re.search(r"loading\s*=\s*[\"']lazy", tag, re.I):
                 fails.append(f"FAIL {rel}:{ln} | the first image is lazy | FIX: remove loading=\"lazy\" from the image above the fold")
             remote = IMG_REMOTE_SRC.search(tag) or IMG_REMOTE_SRCSET.search(tag)
             if remote:
                 fails.append(f"FAIL {rel}:{ln} | remote image '{remote.group(1)}' | FIX: {FIX_REMOTE_IMG}")
+            else:
+                m_src = IMG_SRC.search(tag)
+                if m_src:
+                    src = m_src.group(1).strip()
+                    clean_src = src.split("?", 1)[0].split("#", 1)[0]
+                    if clean_src and not clean_src.startswith(("data:", "blob:", "//")) and "{{" not in clean_src and "${" not in clean_src:
+                        target = (root / clean_src.lstrip("/")) if clean_src.startswith("/") else (f.parent / clean_src)
+                        target_real = target.resolve()
+                        if not target_real.is_relative_to(root_real):
+                            fails.append(f"FAIL {rel}:{ln} | local image '{src}' escapes folder root | FIX: keep image paths inside the web folder")
+                        elif not target.is_file():
+                            fails.append(f"FAIL {rel}:{ln} | missing local image '{src}' | FIX: save the image at '{src}' or fix the src path")
+                        else:
+                            local_imgs.append((target_real, ln))
+        html_pages.append((rel, re.sub(r"\s+", " ", html.unescape(visible)).lower(), local_imgs))
         for m in re.finditer(r"href\s*=\s*[\"']#[\"']", text):
             fails.append(f"FAIL {rel}:{line_of(m.start())} | placeholder link href=\"#\" | FIX: point it to a real page or list it under Questions")
         h1 = len(re.findall(r"<h1\b", text, re.I))
@@ -250,6 +378,23 @@ def main() -> int:
             fails.append(f"FAIL {rel}:1 | {h1} <h1> found | FIX: keep exactly one <h1>")
         if not re.search(r"<title>\s*\S", text, re.I):
             fails.append(f"FAIL {rel}:1 | no <title> | FIX: add a <title> in <head>")
+    if credits_files:
+        credit_map = {}
+        for cf in credits_files:
+            for entry in parse_credits_md(cf, root, root_real, fails):
+                credit_map[entry["resolved"]] = entry
+        for rel, norm_visible, local_imgs in html_pages:
+            for resolved_img, ln in local_imgs:
+                entry = credit_map.get(resolved_img)
+                if not entry:
+                    continue
+                creator_norm = re.sub(r"\s+", " ", entry["creator"]).strip().lower()
+                licence_norm = re.sub(r"\s+", " ", entry["licence"]).strip().lower()
+                if not creator_norm or creator_norm not in norm_visible or licence_norm not in norm_visible:
+                    fails.append(
+                        f"FAIL {rel}:{ln} | missing UI credit for '{entry['file']}' ({entry['creator']}, {entry['licence']}) "
+                        f"| FIX: render 'Photo by {entry['creator']} ({entry['licence']})' visibly in HTML (from {entry['credits_rel']})"
+                    )
     if not guarded:
         for rel, ln in anims:
             fails.append(f"FAIL {rel}:{ln} | animation with no reduced-motion guard in the folder | FIX: add a prefers-reduced-motion block (micro-interactions.md)")
