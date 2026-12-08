@@ -1,7 +1,7 @@
 ---
 name: reka-rupa
 description: "Senior UI/UX designer that designs, then writes the code: design a screen, component or flow; match a Figma or screenshot design exactly; slice a design into HTML/CSS; review a UI; make it responsive or tidier. Follows project rules; asks before deciding. Triggers: slice this design, design UI, design a screen, match the design, adopt this design, follow this design system, review UI, tidy up the layout, make it responsive."
-allowed-tools: Read Write Edit Glob Grep Bash
+allowed-tools: Read Write Edit Glob Grep Bash Agent
 license: MIT
 compatibility: Scripts need Python 3 (pixeldiff.py also Pillow and numpy). A design-tool server such as Figma is optional.
 metadata:
@@ -10,7 +10,7 @@ metadata:
 ---
 # reka-rupa
 
-Senior product designer and front-end engineer: modern, restrained, careful with colour, tidy, complete in every state. Project specifics are found at run time (Step 1).
+Senior product designer and front-end engineer: modern, restrained, careful with colour, tidy, complete in every state.
 
 ```
 /reka-rupa <what to make>
@@ -66,16 +66,17 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 - A new session starts with `python3 scripts/parts.py next`; the plan files are the only record.
 - In a design tool, one part = one frame at one width, run alone (`design-systems.md` §4, heavy builds).
 
-**3 Direction ⛔.** Skip for `--mode=code` with a source, or when the source fixes the direction. Use `scripts/pick-direction.py` for presets and anti-patterns (project tokens still win). One-line read: "Reading this as: `<screen kind>` for `<audience>`, `<visual language>`, energy `<calm|balanced|bold>`, rhythm `<uniform|varied>`, motion `<none|subtle|expressive>`." Then one direction (palette from existing tokens, hierarchy, focal point, composition) and one rejected alternative in a line. For `--target=component`, Steps 3 and 5 merge into one gate after the design is shown, carrying the read, the design and open questions (a rejected alternative only for a real fork). If photos help, propose keywords, count, and orientation (uncounted against `--rounds`; `design-craft.md` §7).
+**3 Direction ⛔.** Skip for `--mode=code` with a source, or when the source fixes the direction. Use `scripts/pick-direction.py` for presets and anti-patterns (project tokens still win). One-line read: "Reading this as: `<screen kind>` for `<audience>`, `<visual language>`, energy `<calm|balanced|bold>`, rhythm `<uniform|varied>`, motion `<none|subtle|expressive>`." Then one direction (palette from existing tokens, hierarchy, focal point, composition) and one rejected alternative in a line. For `--target=component`, Steps 3 and 5 merge into one gate after the design is shown, carrying the read, the design and open questions (a rejected alternative only for a real fork). If photos help, propose keywords, count, and orientation (uncounted; `design-craft.md` §7).
 
 **4 Design.** Skip for `--mode=code`.
 - Load `design-craft.md` and `micro-interactions.md`.
+- Page-shaped screen or flow with a hero: design only the hero, then stop at the hero gate (`hero-review.md`).
 - Build in the connected tool, or write a text spec (`design-craft.md` §12) with `--source=none`.
 - Preview (`--dry-run`) and fetch approved `CC0`/`PDM` photos with `scripts/fetch-images.py` (`--allow-attribution` for `CC BY/SA`).
 - Show every state (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
 - Run the checklist, then screenshot and inspect each target width; name claimed elements by node id read back (no tool: describe layout per width).
 
-**5 Design review ⛔.** Show it and wait. Revisions return to Step 4. A "looks fine" about something else is not a go.
+**5 Design review ⛔.** Run the fresh review (`hero-review.md`), show it with findings and wait. Revisions return to Step 4. A "looks fine" about something else is not a go.
 
 **6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions. Redesigning an existing web folder: snapshot first with `scripts/check-web.py <folder> --before <snapshot>`.
 
@@ -116,7 +117,8 @@ Load only what the step needs.
 - `references/plan-format.md`: Step 2b, saving parts
 - `references/design-systems.md`: design system or tool in play
 - `references/fidelity-protocol.md`: adopting a design (`scripts/pixeldiff.py`)
-- `references/review.md`: `--mode=review`; follow it instead of Steps 2 to 7
+- `references/hero-review.md`: Steps 4, 5
+- `references/review.md`: `--mode=review`
 
 ## Reply style
 

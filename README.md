@@ -148,7 +148,8 @@ skills/reka-rupa/
                       project-adapter.md, interview.md, design-systems.md, design-craft.md,
                       micro-interactions.md, accessibility.md, responsive.md, copy-and-mock.md,
                       code-quality.md, web-standards.md, fidelity-protocol.md,
-                      stack-tailwind-static.md, plan-format.md, review.md (only with --mode=review)
+                      stack-tailwind-static.md, plan-format.md, review.md (only with --mode=review),
+                      hero-review.md (hero gate before the rest of a page; fresh-agent review before design review)
   scripts/            contrast.py, pixeldiff.py, check-web.py, check-reply.py,
                       parts.py, check-skill.py, fetch-images.py, pick-direction.py,
                       photos.json, directions.json
