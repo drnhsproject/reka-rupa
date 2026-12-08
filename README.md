@@ -168,16 +168,17 @@ FAIL index.html:17 | 'w-[350px]' uses px | FIX: use [21.875rem] or a Tailwind sc
 Fix by the `FIX` text and rerun until the last line is `OK`. A failure that the project or the
 design source forces is reported in the differences table, not fixed (Precedence in `SKILL.md`).
 
-- `check-web.py <folder> [--tokens <file>]`: inline `style`, px in layout and media queries,
+- `check-web.py <folder> [--tokens <file>]... [--before <snapshot> | --kept <snapshot>]`: inline `style`, px in layout and media queries,
   images without alt or size, a lazy first image, missing local image paths, remote image URLs
   (`http://`/`https://`), `href="#"`, one `<h1>` and `<title>`, raw colours, sloplint (placeholder copy,
   generic/filename `alt` text, decorative emoji), `CREDITS.md` UI attribution for `CC BY`/`CC BY-SA`,
-  and motion: `transition: all`, animated layout properties, animation with no reduced-motion guard.
-- `fetch-images.py <query> --out <dir> [--count 3] [--min-width 800] [--orientation any|landscape|portrait|square] [--dry-run]`:
-  resolves curated local photos from `photos.json` (10 categories, 40 non-ND entries) before Openverse
-  fallback without an API key, excludes `ND` licences by default, prints ready-to-use `UI-CREDIT:` hints,
-  writes `CREDITS.md`, and supports `--validate-catalog`. Needs network access for fallback; licences
-  must be confirmed before launch.
+  motion (`transition: all`, animated layout properties, animation with no reduced-motion guard),
+  and redesign contract snapshots (`--before` captures per-page `href`s, forms/fields, button/interactive `id`s, and `h1`/`h2` headings; `--kept` verifies none were dropped).
+- `fetch-images.py <query> --out <dir> [--count 3] [--min-width 800] [--orientation any|landscape|portrait|square] [--allow-attribution] [--dry-run]`:
+  resolves curated local photos from `photos.json` (10 categories, 40 `CC0`/`PDM` entries) before Openverse
+  fallback without an API key (`license=cc0,pdm` default; `--allow-attribution` enables commercial non-ND `CC BY`/`CC BY-SA`),
+  prints ready-to-use `UI-CREDIT:` hints (`none` for `CC0`/`PDM`), writes `CREDITS.md`, and supports `--validate-catalog`.
+  Needs network access for fallback; licences must be confirmed before launch.
 - `pick-direction.py (--list | --query "<keywords>" [--screen <kind>] | --screen <kind>) [--limit 2]`:
   selects curated visual direction presets deterministically from `directions.json` (dials, composition,
   decoration doses, anti-patterns, and proposal-only hints overridden by project tokens).

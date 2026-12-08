@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Fetch free, commercial-licence reference photos from photos.json and Openverse without an API key.
+"""Fetch free public-domain (CC0/PDM) reference photos from photos.json and Openverse without an API key.
 
 Usage:
-  fetch-images.py <query> --out <dir> [--count 3] [--min-width 800] [--orientation any|landscape|portrait|square] [--dry-run]
+  fetch-images.py <query> --out <dir> [--count 3] [--min-width 800] [--orientation any|landscape|portrait|square] [--allow-attribution] [--dry-run]
   fetch-images.py --validate-catalog [--check-urls]
-Checks curated photos.json first then Openverse (license_type=commercial), excludes
-NoDerivatives (ND) licences by default, checks magic bytes and a 5 MB limit, skips
-existing files without overwriting, prints UI-CREDIT guidance, and writes CREDITS.md in <dir>.
+Checks curated photos.json first then Openverse (default license=cc0,pdm), excludes
+non-CC0/PDM licences unless --allow-attribution enables commercial non-ND CC BY/SA,
+checks magic bytes and a 5 MB limit, skips existing files without overwriting,
+prints UI-CREDIT guidance, and writes CREDITS.md in <dir>.
 Failure lines: FAIL <what> | FIX: <what to do>. Last line: OK or FAILED n.
 """
 import argparse
@@ -82,9 +83,9 @@ def download_image(url: str) -> bytes:
 
 
 def format_licence(item: dict) -> str:
-    lic = str(item.get("license") or item.get("licence") or "unknown").upper()
-    ver = str(item.get("license_version") or "").strip()
-    if lic in ("CC0", "PDM") or lic.startswith("CC "):
+    lic = clean_credit_text(item.get("license") or item.get("licence") or "unknown", fallback="unknown").upper()
+    ver = clean_credit_text(item.get("license_version") or "", fallback="")
+    if is_public_domain_licence(lic) or lic.startswith("CC "):
         return lic
     return f"CC {lic} {ver}".strip()
 
@@ -92,6 +93,31 @@ def format_licence(item: dict) -> str:
 def is_nd_licence(licence: str) -> bool:
     """True when the licence forbids derivatives (e.g. CC BY-ND, CC BY-NC-ND)."""
     return bool(re.search(r"(?:^|[\s-])ND(?:\b|$)", str(licence).upper()))
+
+
+def is_nc_licence(licence: str) -> bool:
+    """True when the licence forbids commercial use (e.g. CC BY-NC, CC BY-NC-SA)."""
+    return bool(re.search(r"(?:^|[\s-])NC(?:\b|$)", str(licence).upper()))
+
+
+def is_public_domain_licence(licence: str) -> bool:
+    """True only for non-restricted CC0 or Public Domain Mark (PDM) licences."""
+    up = clean_credit_text(licence, fallback="").upper()
+    if not up or is_nd_licence(up) or is_nc_licence(up):
+        return False
+    return bool(re.match(r"^(?:CC0|PDM|PUBLIC\s+DOMAIN(?:\s+MARK)?)(?:\s|$)", up))
+
+
+def is_allowed_licence(licence: str, allow_attribution: bool = False) -> bool:
+    """True when a licence satisfies the active CC0/PDM or commercial CC BY/SA opt-in policy."""
+    if is_public_domain_licence(licence):
+        return True
+    if not allow_attribution:
+        return False
+    up = clean_credit_text(licence, fallback="").upper()
+    if not up or is_nd_licence(up) or is_nc_licence(up):
+        return False
+    return bool(re.match(r"^(?:CC\s+)?BY(?:-SA)?(?:\s+\d+(?:\.\d+)*)?$", up))
 
 
 def clean_credit_text(value: str, fallback: str = "Unknown") -> str:
@@ -102,8 +128,7 @@ def clean_credit_text(value: str, fallback: str = "Unknown") -> str:
 def ui_credit_for(creator: str, licence: str) -> str:
     """Return a concise UI credit string for CC BY/SA licences, or 'none' for CC0/PDM."""
     lic = clean_credit_text(licence, fallback="unknown")
-    up = lic.upper()
-    if up.startswith(("CC0", "PDM")) or "PUBLIC DOMAIN" in up:
+    if is_public_domain_licence(lic):
         return "none"
     who = clean_credit_text(creator, fallback="Unknown")
     return f"Photo by {who} ({lic})"
@@ -118,7 +143,7 @@ def orientation_of(width: int, height: int) -> str:
     return "landscape" if width > height else "portrait"
 
 
-def load_curated(query: str, min_width: int, orientation: str) -> list:
+def load_curated(query: str, min_width: int, orientation: str, allow_attribution: bool = False) -> list:
     """Return matching entries from photos.json sorted by keyword relevance."""
     if not CATALOG_PATH.is_file():
         return []
@@ -142,7 +167,7 @@ def load_curated(query: str, min_width: int, orientation: str) -> list:
             ori = item.get("orientation") or orientation_of(w, h)
             if w < min_width or (orientation != "any" and ori != orientation):
                 continue
-            if is_nd_licence(format_licence(item)):
+            if not is_allowed_licence(format_licence(item), allow_attribution):
                 continue
             hay = cat_tokens | {str(t).lower() for t in (item.get("tags") or [])}
             hay |= set(re.split(r"[^a-z0-9]+", str(item.get("title") or "").lower()))
@@ -153,13 +178,17 @@ def load_curated(query: str, min_width: int, orientation: str) -> list:
     return [pair[1] for pair in scored]
 
 
-def fetch_openverse(query: str, count: int, min_width: int, orientation: str) -> list:
-    """Query Openverse for commercial-licence photos matching width and orientation."""
-    params = urllib.parse.urlencode({
+def fetch_openverse(query: str, count: int, min_width: int, orientation: str, allow_attribution: bool = False) -> list:
+    """Query Openverse for CC0/PDM photos by default, or commercial non-ND with allow_attribution."""
+    query_params = {
         "q": query.strip(),
-        "license_type": "commercial",
         "page_size": max(count * 4, 20),
-    })
+    }
+    if allow_attribution:
+        query_params["license_type"] = "commercial"
+    else:
+        query_params["license"] = "cc0,pdm"
+    params = urllib.parse.urlencode(query_params)
     payload = fetch_json(f"{API_URL}?{params}")
     out = []
     for r in payload.get("results") or []:
@@ -172,7 +201,7 @@ def fetch_openverse(query: str, count: int, min_width: int, orientation: str) ->
         if orientation != "any" and ori != orientation:
             continue
         licence = format_licence(r)
-        if is_nd_licence(licence):
+        if not is_allowed_licence(licence, allow_attribution):
             continue
         out.append({
             "title": str(r.get("title") or "Untitled").strip(),
@@ -287,8 +316,8 @@ def validate_catalog(catalog_path: Path = CATALOG_PATH, check_urls: bool = False
                 if not isinstance(item.get(text_key), str) or not item[text_key].strip():
                     fails.append(f"FAIL {where} | empty {text_key} | FIX: set non-empty {text_key}")
             lic = str(item.get("licence") or "")
-            if is_nd_licence(lic) or re.search(r"(?:^|[\s-])NC(?:\b|$)", lic.upper()):
-                fails.append(f"FAIL {where} | non-commercial or ND licence '{lic}' | FIX: replace with commercial non-ND entry")
+            if not is_public_domain_licence(lic):
+                fails.append(f"FAIL {where} | non-public-domain licence '{lic}' | FIX: replace with a CC0 or PDM entry")
             if check_urls and is_http_url(url):
                 ok, reason = check_url_ok(url)
                 if not ok:
@@ -302,13 +331,25 @@ def validate_catalog(catalog_path: Path = CATALOG_PATH, check_urls: bool = False
     return 1 if fails else 0
 
 
+def print_shortfall_warn(verb: str, got: int, wanted: int, allow_attribution: bool) -> None:
+    """Print a shortfall warning without silent fallback to attribution-required licences."""
+    if allow_attribution:
+        print(f"WARN {verb} {got} of {wanted} requested photos")
+    else:
+        print(
+            f"WARN {verb} {got} of {wanted} requested CC0/PDM photos "
+            "(use neutral placeholder boxes or --allow-attribution for more)"
+        )
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Fetch commercial-licence reference photos from Openverse.")
+    parser = argparse.ArgumentParser(description="Fetch CC0/PDM reference photos from photos.json and Openverse.")
     parser.add_argument("query", nargs="?", default="", help="Search keywords")
     parser.add_argument("--out", default=None, help="Output directory for images and CREDITS.md")
     parser.add_argument("--count", type=int, default=3, help="Number of photos to fetch (default: 3)")
     parser.add_argument("--min-width", type=int, default=800, help="Minimum image width in pixels (default: 800)")
     parser.add_argument("--orientation", choices=("any", "landscape", "portrait", "square"), default="any", help="Required orientation (default: any)")
+    parser.add_argument("--allow-attribution", action="store_true", help="Include commercial non-ND attribution licences (CC BY, CC BY-SA) via Openverse")
     parser.add_argument("--dry-run", action="store_true", help="List chosen photo URLs without writing files")
     parser.add_argument("--validate-catalog", action="store_true", help="Validate curated photos.json schema and licences")
     parser.add_argument("--check-urls", action="store_true", help="With --validate-catalog, verify image URLs are reachable and <= 5 MB")
@@ -323,13 +364,13 @@ def main() -> int:
     if not args.out:
         return fail_exit("missing output folder", "pass --out <dir>")
 
-    candidates = load_curated(args.query, args.min_width, args.orientation)
+    candidates = load_curated(args.query, args.min_width, args.orientation, allow_attribution=args.allow_attribution)
     queried_openverse = False
     openverse_error = None
     if len(candidates) < args.count:
         queried_openverse = True
         try:
-            extra = fetch_openverse(args.query, args.count, args.min_width, args.orientation)
+            extra = fetch_openverse(args.query, args.count, args.min_width, args.orientation, allow_attribution=args.allow_attribution)
             seen = {c["url"] for c in candidates}
             candidates.extend(item for item in extra if item["url"] not in seen)
         except urllib.error.HTTPError as exc:
@@ -343,13 +384,19 @@ def main() -> int:
     if not candidates:
         if openverse_error:
             return fail_exit(*openverse_error)
+        if args.allow_attribution:
+            return fail_exit(
+                f"no commercial-licence photos found for '{args.query}' (min-width {args.min_width}, orientation {args.orientation})",
+                "try broader keywords, --orientation any, or lower --min-width",
+            )
         return fail_exit(
-            f"no commercial-licence photos found for '{args.query}' (min-width {args.min_width}, orientation {args.orientation})",
-            "try broader keywords, --orientation any, or lower --min-width",
+            f"no CC0/PDM photos found for '{args.query}' (min-width {args.min_width}, orientation {args.orientation})",
+            "try broader keywords, --orientation any, neutral placeholder boxes, or --allow-attribution",
         )
 
     if args.dry_run:
-        for item in candidates[: args.count]:
+        shown = candidates[: args.count]
+        for item in shown:
             title = clean_credit_text(item.get("title"), fallback="Untitled")
             creator = clean_credit_text(item.get("creator"), fallback="Unknown")
             licence = format_licence(item)
@@ -358,6 +405,8 @@ def main() -> int:
             origin = item.get("_origin") or "openverse"
             credit = ui_credit_for(creator, licence)
             print(f"DRY-RUN {item['url']} ({title} | {ori} {dims} | {licence} | {origin} | UI-CREDIT: {credit})")
+        if len(shown) < args.count:
+            print_shortfall_warn("found", len(shown), args.count, args.allow_attribution)
         print("OK")
         return 0
 
@@ -407,21 +456,26 @@ def main() -> int:
     process_batch(candidates)
     if idx < args.count and not queried_openverse:
         try:
-            extra = fetch_openverse(args.query, args.count, args.min_width, args.orientation)
+            extra = fetch_openverse(args.query, args.count, args.min_width, args.orientation, allow_attribution=args.allow_attribution)
             process_batch(extra)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, json.JSONDecodeError):
             pass
 
     if idx == 0:
+        if args.allow_attribution:
+            return fail_exit(
+                f"no valid images downloaded for '{args.query}'",
+                "try broader keywords or keep neutral placeholder boxes",
+            )
         return fail_exit(
-            f"no valid images downloaded for '{args.query}'",
-            "try broader keywords or keep neutral placeholder boxes",
+            f"no valid CC0/PDM images downloaded for '{args.query}'",
+            "try broader keywords, keep neutral placeholder boxes, or pass --allow-attribution",
         )
     if saved_entries:
         write_credits(out_dir, saved_entries)
         print(f"CREDITS {out_dir / 'CREDITS.md'}")
     if idx < args.count:
-        print(f"WARN saved {idx} of {args.count} requested photos")
+        print_shortfall_warn("saved", idx, args.count, args.allow_attribution)
     print("OK")
     return 0
 

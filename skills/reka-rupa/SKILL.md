@@ -71,17 +71,17 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 **4 Design.** Skip for `--mode=code`.
 - Load `design-craft.md` and `micro-interactions.md`.
 - Build in the connected tool, or write a text spec (`design-craft.md` §12) with `--source=none`.
-- Preview (`--dry-run`) and fetch approved photos with `scripts/fetch-images.py`.
+- Preview (`--dry-run`) and fetch approved `CC0`/`PDM` photos with `scripts/fetch-images.py` (`--allow-attribution` for `CC BY/SA`).
 - Show every state (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
 - Run the checklist, then screenshot and inspect each target width; name claimed elements by node id read back (no tool: describe layout per width).
 
 **5 Design review ⛔.** Show it and wait. Revisions return to Step 4. A "looks fine" about something else is not a go.
 
-**6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions.
+**6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions. Redesigning an existing web folder: snapshot first with `scripts/check-web.py <folder> --before <snapshot>`.
 
 **7 Verify.** Never claim a check you did not run; report real output.
 - Run the project check.
-- Web: run `python3 scripts/check-web.py <folder>` (`--tokens <file>` to skip its colours); fix each FAIL by its FIX text until OK.
+- Web: run `python3 scripts/check-web.py <folder>` (`--tokens <file>` to skip colours; `--kept <snapshot>` after redesign); fix each FAIL until OK.
 - Colour: run `scripts/contrast.py`.
 - Screenshot at every target width; with a source, run `scripts/pixeldiff.py` and report what matched, differs, and why.
 - With `--stack`, reopen the preset and answer every Checklist and Reporting count (numbers from a listing).
@@ -134,4 +134,4 @@ Load only what the step needs.
 
 ## Output
 
-End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, show UI credit for CC BY/SA (not CC0), and ask to confirm licences before launch.
+End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, show UI credit only for opted-in `CC BY/SA` (default `CC0`/`PDM`), and ask to confirm licences before launch.

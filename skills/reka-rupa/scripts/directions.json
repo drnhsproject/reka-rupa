@@ -19,7 +19,7 @@
     "anti_patterns": [
       "Avoid generic 3-column icon-in-circle feature grids",
       "Avoid purple/blue gradient hero washes or fake social proof counters",
-      "Avoid uniform card heights crammed with decorative badges"
+      "Avoid decorative hero eyebrow pills, em-dash filler copy, or uniform badge-crammed cards"
     ],
     "proposal_only": {
       "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
@@ -47,7 +47,7 @@
     "anti_patterns": [
       "Avoid sparkle/robot AI icons or decorative terminal mockups without real data",
       "Avoid neon dark-mode glows behind standard stat cards",
-      "Avoid pulsing status dots on healthy idle indicators"
+      "Avoid pulsing status dots inside badges or healthy idle indicators"
     ],
     "proposal_only": {
       "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
@@ -101,8 +101,8 @@
       "accent": "single decisive accent on the main conversion button"
     },
     "anti_patterns": [
-      "Avoid multi-stop rainbow gradients on headings or buttons",
-      "Avoid floating glassmorphism cards stacked over busy illustrations",
+      "Avoid purple-to-blue or rainbow gradients on headings, washes, or buttons",
+      "Avoid stacking more than two glassmorphism blur surfaces over busy backgrounds",
       "Avoid overcrowding auth or checkout screens with marketing sidebars"
     ],
     "proposal_only": {
