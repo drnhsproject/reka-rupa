@@ -30,12 +30,13 @@ BUDGET = {
     "references/responsive.md": 650,
     "references/stack-tailwind-static.md": 1116,
     "references/web-standards.md": 1044,
+    "references/hero-review.md": 305,
 }
-NEW_REFS = {"interview"}  # added after the slimming; not in the old load
+NEW_REFS = {"interview", "hero-review"}  # added after the slimming; not in the old load
 UNIQUE = ["Required in every reply"]
 _COMMON = ["project-adapter", "accessibility", "responsive", "copy-and-mock"]
 LOADS = {  # a run always loads SKILL.md plus these references
-    "design": _COMMON + ["interview", "design-craft", "micro-interactions"],
+    "design": _COMMON + ["interview", "design-craft", "micro-interactions", "hero-review"],
     "code": _COMMON + ["interview", "code-quality", "micro-interactions", "web-standards"],
     "adopt": _COMMON + ["code-quality", "micro-interactions", "web-standards", "fidelity-protocol", "design-systems"],
     "adopt-preset": _COMMON + ["code-quality", "micro-interactions", "web-standards", "fidelity-protocol", "design-systems", "stack-tailwind-static"],
