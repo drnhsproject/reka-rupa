@@ -190,9 +190,9 @@ design source forces is reported in the differences table, not fixed (Precedence
   design-tool build is split into parts, each saved as a `smart-plan`-format plan under
   `.agents/plans/design/`; a new session continues with `parts.py next`. The plan files are the only record.
 - `check-skill.py <skill folder> [--strict] [--load]`: for editors; it checks `SKILL.md` and all
-  fourteen reference files. `--load` shows the words a run loads, now and before 0.2.0 (design
-  6,298 / 6,660; code 6,843 / 7,205; adopt a design 8,658 / 9,452; adopt with the preset 9,746 /
-  10,540; review 7,303 / 7,629). The reference files were kept whole on purpose, so the saving is per
+  fifteen reference files. `--load` shows the words a run loads, now and before 0.2.0 (design
+  6,626 / 6,682; code 6,887 / 7,218; adopt a design 8,702 / 9,465; adopt with the preset 9,790 /
+  10,553; review 7,356 / 7,651). The reference files were kept whole on purpose, so the saving is per
   run, about 5 to 9%, not in the size of the folder.
 
 ## Which model for which step

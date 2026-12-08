@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0
+
+- Hero-first gate and fresh-context review (`REKARUPA-FEAT-DESIGN-009`): added `references/hero-review.md`
+  (275/305 words) to the `design` load and `Agent` to `allowed-tools`; Step 4 designs and gates only
+  the hero first on page-shaped screens/flows before remaining sections, and Step 5 runs a fresh-context
+  reviewer receiving only the design or text spec, a short brief/direction block, and the checklist
+  (falling back to `"Fresh review not done"` when no separate agent is available).
+- Expanded direction presets (`REKARUPA-FEAT-DESIGN-008`): expanded `scripts/directions.json` from 7
+  to 18 bilingual EN/ID domain presets and added `--validate-catalog` to `scripts/pick-direction.py`.
+- Redesign contract snapshots (`REKARUPA-FEAT-DESIGN-007`): added `--before` and `--kept` to
+  `scripts/check-web.py` to capture and verify per-page `href`s, forms/fields, button/interactive
+  `id`s, and `h1`/`h2` headings across redesigns.
+- Default `CC0`/`PDM` reference photos (`REKARUPA-FEAT-DESIGN-006`): updated `scripts/photos.json`
+  (10 categories, 40 entries) and `scripts/fetch-images.py` to default to `CC0`/`PDM` (`UI-CREDIT:
+  none`) with `--allow-attribution` opting into commercial `CC BY`/`CC BY-SA`.
+- Anti-AI-slop guardrails (`REKARUPA-FEAT-DESIGN-005`): `scripts/check-web.py`,
+  `references/design-craft.md`, and `references/copy-and-mock.md` detect decorative hero eyebrow
+  pills, pulsing status dots, default purple-to-blue gradients, excessive glassmorphism, em-dashes,
+  and AI copy clichés (`web-bad` 32 → 42).
+- `check-skill.py --strict` OK at 12,498 total words (`SKILL.md` 1,671/1,671; existing budgets kept).
+
 ## 0.4.4
 
 - Curated local photo catalog `scripts/photos.json` (10 categories, 40 verified non-ND Wikimedia Commons
