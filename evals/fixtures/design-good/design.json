@@ -1,0 +1,270 @@
+{
+  "name": "Kopi Pagi Clean Design",
+  "pages": [
+    {
+      "name": "Landing",
+      "children": [
+        {
+          "id": "1:1",
+          "name": "Mobile (390)",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "clip": true,
+          "children": [
+            {
+              "id": "1:2",
+              "name": "Top Nav",
+              "type": "FRAME",
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 64,
+              "children": [
+                {
+                  "id": "1:3",
+                  "name": "Brand",
+                  "type": "TEXT",
+                  "x": 20,
+                  "y": 20,
+                  "width": 120,
+                  "height": 24,
+                  "fontSize": 18,
+                  "characters": "Kopi Pagi"
+                },
+                {
+                  "id": "1:4",
+                  "name": "Menu Icon Chip",
+                  "type": "FRAME",
+                  "x": 334,
+                  "y": 14,
+                  "width": 36,
+                  "height": 36,
+                  "cornerRadius": 18,
+                  "children": [
+                    {
+                      "id": "1:5",
+                      "name": "Menu Icon",
+                      "type": "VECTOR",
+                      "x": 10,
+                      "y": 10,
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1:6",
+              "name": "Hero Section",
+              "type": "FRAME",
+              "x": 0,
+              "y": 64,
+              "width": 390,
+              "height": 420,
+              "children": [
+                {
+                  "id": "1:7",
+                  "name": "Hero Heading",
+                  "type": "TEXT",
+                  "x": 20,
+                  "y": 24,
+                  "width": 350,
+                  "height": 80,
+                  "fontSize": 32,
+                  "characters": "Small-batch Bandung roasts, brewed fresh"
+                },
+                {
+                  "id": "1:8",
+                  "name": "Primary CTA Button",
+                  "type": "FRAME",
+                  "x": 20,
+                  "y": 128,
+                  "width": 200,
+                  "height": 48,
+                  "cornerRadius": 10,
+                  "children": [
+                    {
+                      "id": "1:9",
+                      "name": "CTA Label",
+                      "type": "TEXT",
+                      "x": 24,
+                      "y": 14,
+                      "width": 152,
+                      "height": 20,
+                      "fontSize": 15,
+                      "characters": "View morning menu"
+                    }
+                  ]
+                },
+                {
+                  "id": "1:10",
+                  "name": "Filter Tab",
+                  "type": "FRAME",
+                  "x": 20,
+                  "y": 196,
+                  "width": 190,
+                  "height": 40,
+                  "cornerRadius": 10,
+                  "children": [
+                    {
+                      "id": "1:11",
+                      "name": "Filter Label",
+                      "type": "TEXT",
+                      "x": 16,
+                      "y": 10,
+                      "width": 158,
+                      "height": 20,
+                      "fontSize": 14,
+                      "characters": "Single origin beans"
+                    }
+                  ]
+                },
+                {
+                  "id": "1:12",
+                  "name": "Hero Photo",
+                  "type": "RECTANGLE",
+                  "x": 20,
+                  "y": 252,
+                  "width": 350,
+                  "height": 152,
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageHash": "sha256:hero-roast-001",
+                      "src": "assets/images/hero-roast.jpg"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1:13",
+              "name": "Menu Card",
+              "type": "FRAME",
+              "x": 20,
+              "y": 500,
+              "width": 350,
+              "height": 240,
+              "cornerRadius": 12,
+              "clip": true,
+              "children": [
+                {
+                  "id": "1:14",
+                  "name": "Card Photo",
+                  "type": "RECTANGLE",
+                  "x": 0,
+                  "y": 0,
+                  "width": 350,
+                  "height": 140,
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageHash": "sha256:card-gayo-002",
+                      "src": "assets/images/card-gayo.jpg"
+                    }
+                  ]
+                },
+                {
+                  "id": "1:15",
+                  "name": "Card Title",
+                  "type": "TEXT",
+                  "x": 16,
+                  "y": 156,
+                  "width": 318,
+                  "height": 24,
+                  "fontSize": 18,
+                  "characters": "Gayo Honey Pour-Over"
+                },
+                {
+                  "id": "1:16",
+                  "name": "Photo Credit",
+                  "type": "TEXT",
+                  "x": 16,
+                  "y": 196,
+                  "width": 318,
+                  "height": 20,
+                  "fontSize": 12,
+                  "characters": "Photo by Sari Putri (CC BY 4.0)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2:1",
+          "name": "Tablet (768)",
+          "type": "FRAME",
+          "x": 500,
+          "y": 0,
+          "width": 768,
+          "height": 1024,
+          "clip": true,
+          "children": [
+            {
+              "id": "2:2",
+              "name": "Menu Card",
+              "type": "FRAME",
+              "x": 32,
+              "y": 420,
+              "width": 340,
+              "height": 260,
+              "cornerRadius": 12,
+              "clip": true,
+              "children": [
+                {
+                  "id": "2:3",
+                  "name": "Card Title",
+                  "type": "TEXT",
+                  "x": 20,
+                  "y": 180,
+                  "width": 300,
+                  "height": 24,
+                  "fontSize": 18,
+                  "characters": "Gayo Honey Pour-Over"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3:1",
+          "name": "Desktop (1440)",
+          "type": "FRAME",
+          "x": 1400,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "clip": true,
+          "children": [
+            {
+              "id": "3:2",
+              "name": "Hero Banner",
+              "type": "FRAME",
+              "x": 80,
+              "y": 80,
+              "width": 1280,
+              "height": 520,
+              "children": [
+                {
+                  "id": "3:3",
+                  "name": "Hero Heading",
+                  "type": "TEXT",
+                  "x": 0,
+                  "y": 40,
+                  "width": 560,
+                  "height": 120,
+                  "fontSize": 48,
+                  "characters": "Small-batch Bandung roasts, brewed fresh"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

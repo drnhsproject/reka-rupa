@@ -134,7 +134,7 @@ None for the skill itself. Optional helpers in `skills/reka-rupa/scripts/`:
 
 - `contrast.py`: Python 3 only (WCAG contrast, with alpha blending).
 - `pixeldiff.py`: Python 3, Pillow and numpy (per-region screenshot diff).
-- `check-web.py`, `check-reply.py`, `parts.py`, `fetch-images.py`, `pick-direction.py`: Python 3 only (see "Scripts"; `fetch-images.py` needs network access for Openverse fallback).
+- `check-design.py`, `check-web.py`, `check-reply.py`, `parts.py`, `fetch-images.py`, `pick-direction.py`: Python 3 only (see "Scripts"; `fetch-images.py` needs network access for Openverse fallback).
 - `check-skill.py`: Python 3 only; for people who edit this skill (size guard, load report).
 - A design-tool server (for example Figma) is optional and only needed for
   design mode with a live source.
@@ -150,11 +150,12 @@ skills/reka-rupa/
                       code-quality.md, web-standards.md, fidelity-protocol.md,
                       stack-tailwind-static.md, plan-format.md, review.md (only with --mode=review),
                       hero-review.md (hero gate before the rest of a page; fresh-agent review before design review)
-  scripts/            contrast.py, pixeldiff.py, check-web.py, check-reply.py,
+  scripts/            contrast.py, pixeldiff.py, check-design.py, check-web.py, check-reply.py,
                       parts.py, check-skill.py, fetch-images.py, pick-direction.py,
                       photos.json, directions.json
-evals/                run-triggers.py, triggers.json (28 queries), fixtures/ (examples
-                      each checker must pass or fail)
+evals/                run-triggers.py, triggers.json (28 queries), run-compliance.py,
+                      compliance.json (cross-model gate/guardrail evals), fixtures/ (web-*,
+                      reply-*, design-good/, design-bad/ examples each checker must pass or fail)
 ```
 
 ## Scripts
@@ -169,6 +170,11 @@ FAIL index.html:17 | 'w-[350px]' uses px | FIX: use [21.875rem] or a Tailwind sc
 Fix by the `FIX` text and rerun until the last line is `OK`. A failure that the project or the
 design source forces is reported in the differences table, not fixed (Precedence in `SKILL.md`).
 
+- `check-design.py <design.json> [--credits <CREDITS.md>]`: exported design-document checker (FigCraft
+  `.figcraft`/`inspect_document` or generic frame JSON) run before hero and design-review gates; flags
+  viewport horizontal overflow, child-to-parent clipping, text wider than its container, decorative hero
+  eyebrow pills, em-dashes in visible copy, duplicate hero/card photos, placeholder or missing `CREDITS.md`
+  `CC BY`/`CC BY-SA` canvas credits, and warns on oversized pill radii on multi-word controls.
 - `check-web.py <folder> [--tokens <file>]... [--before <snapshot> | --kept <snapshot>]`: inline `style`, px in layout and media queries,
   images without alt or size, a lazy first image, missing local image paths, remote image URLs
   (`http://`/`https://`), `href="#"`, one `<h1>` and `<title>`, raw colours, sloplint (placeholder copy,

@@ -70,13 +70,13 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 
 **4 Design.** Skip for `--mode=code`.
 - Load `design-craft.md` and `micro-interactions.md`.
-- Page-shaped screen or flow with a hero: design only the hero, then stop at the hero gate (`hero-review.md`).
-- Build in the connected tool, or write a text spec (`design-craft.md` §12) with `--source=none`.
-- Preview (`--dry-run`) and fetch approved `CC0`/`PDM` photos with `scripts/fetch-images.py` (`--allow-attribution` for `CC BY/SA`).
-- Show every state (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
-- Run the checklist, then screenshot and inspect each target width; name claimed elements by node id read back (no tool: describe layout per width).
+- Page with a hero: design only the hero, pass pre-gate checks, then stop at the hero gate (`hero-review.md`).
+- Build in tool, or write text spec (`design-craft.md` §12) for `--source=none`.
+- Preview (`--dry-run`) and fetch photos via `scripts/fetch-images.py` (`CC0`/`PDM`; `--allow-attribution` for `CC BY/SA`).
+- Show all states (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
+- Before gates: run `scripts/check-design.py` and `scripts/contrast.py` until `OK` (log source-forced exceptions in differences), run checklist, screenshot target widths, name elements by node id (no tool: describe per width).
 
-**5 Design review ⛔.** Run the fresh review (`hero-review.md`), show it with findings and wait. Revisions return to Step 4. A "looks fine" about something else is not a go.
+**5 Design review ⛔.** Confirm pre-gate checks passed, run host-agnostic fresh review (`hero-review.md`), show findings and wait. Revisions return to Step 4. "Looks fine" elsewhere is not a go.
 
 **6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions. Redesigning an existing web folder: snapshot first with `scripts/check-web.py <folder> --before <snapshot>`.
 
