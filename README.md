@@ -179,9 +179,10 @@ design source forces is reported in the differences table, not fixed (Precedence
   fallback without an API key (`license=cc0,pdm` default; `--allow-attribution` enables commercial non-ND `CC BY`/`CC BY-SA`),
   prints ready-to-use `UI-CREDIT:` hints (`none` for `CC0`/`PDM`), writes `CREDITS.md`, and supports `--validate-catalog`.
   Needs network access for fallback; licences must be confirmed before launch.
-- `pick-direction.py (--list | --query "<keywords>" [--screen <kind>] | --screen <kind>) [--limit 2]`:
-  selects curated visual direction presets deterministically from `directions.json` (dials, composition,
-  decoration doses, anti-patterns, and proposal-only hints overridden by project tokens).
+- `pick-direction.py (--list | --validate-catalog | --query "<keywords>" [--screen <kind>] | --screen <kind>) [--limit 2]`:
+  selects curated visual direction presets deterministically from `directions.json` (18 bilingual EN/ID domain presets:
+  dials, composition, decoration doses, anti-patterns, and proposal-only hints overridden by project tokens) and supports
+  `--validate-catalog` to verify IDs, dial enums, and required schema keys.
 - `check-reply.py <file> [--source] [--stack tailwind-static]`: the final reply carries the adapter
   lines, the differences table and the preset's required items. It checks presence, not correctness.
 - `parts.py list|next`: a request with more than one screen, six components, one flow or a heavy
