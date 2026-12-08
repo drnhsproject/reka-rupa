@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+- Cross-model design guardrails and deterministic design checker (`REKARUPA-FEAT-DESIGN-010`):
+  - Added `skills/reka-rupa/scripts/check-design.py` (Python 3 stdlib CLI) for exported JSON design
+    documents (FigCraft `.figcraft`/`inspect_document` and generic viewport frames) to flag horizontal
+    overflow, child-to-parent clipping, text wider than its container, decorative hero eyebrow pills,
+    em-dashes in visible copy, duplicate hero/card photos, placeholder credits, and missing `CREDITS.md`
+    `CC BY`/`CC BY-SA` canvas attributions, plus `WARN` for oversized pill radii on multi-word controls.
+  - Updated `SKILL.md` (Steps 4–5), `references/hero-review.md` (numbered pre-gate steps and host-agnostic
+    separate-agent fresh review / `"Fresh review not done"` fallback), and `references/design-craft.md`
+    (anti-slop parity across design-tool and text-spec modes, distinct hero/card photo slots, and verbatim
+    `CREDITS.md` canvas credits) within existing strict word budgets.
+  - Added `evals/fixtures/design-good/`, `evals/fixtures/design-bad/`, `evals/compliance.json`, and
+    `evals/run-compliance.py` (`--validate` offline static suite plus optional live host/model runner).
+- `check-skill.py --strict` OK at 12,528 total words (`SKILL.md` 1,670/1,671, `design-craft.md`
+  1,029/1,032, `hero-review.md` 302/305; existing budgets kept).
+
 ## 0.5.0
 
 - Hero-first gate and fresh-context review (`REKARUPA-FEAT-DESIGN-009`): added `references/hero-review.md`

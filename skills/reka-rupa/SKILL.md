@@ -6,7 +6,7 @@ license: MIT
 compatibility: Scripts need Python 3 (pixeldiff.py also Pillow and numpy). A design-tool server such as Figma is optional.
 metadata:
   author: "drnhsproject"
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 # reka-rupa
 
