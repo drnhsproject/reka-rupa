@@ -1,5 +1,18 @@
 # Changelog of Fixes
 
+### Fix #8 — Multi-line textAutoResize false positives, unsized group/frame skips, and live compliance CLI error handling (REKARUPA-FEAT-DESIGN-010)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-08 |
+| Files | `skills/reka-rupa/scripts/check-design.py`, `evals/run-compliance.py` |
+| Problem | During `REKARUPA-FEAT-DESIGN-010` review and QA (`QA-1`–`QA-5`): `check_text_fit()` misclassified tall multi-line `TEXT` boxes with `textAutoResize == "NONE"` (`nh > font_size * 1.9`) as single-line, emitting false-positive text-overflow `FAIL`s (`QA-1`); `walk_frame()` returned early when an intermediate container lacked bounds, skipping all checks for descendants inside unsized `GROUP` wrappers (`QA-2`); `check_document()` exited `0` (`OK`) when all extracted frames lacked bounds (`QA-4`); and `run_live()` in `evals/run-compliance.py` ignored `proc.returncode`/`proc.stderr` (`QA-3`) and crashed with raw tracebacks on invalid suite JSON, missing `--skill-dir`, or unclosed `--cmd` quotes (`QA-5`). |
+| Root cause | `single_line` in `check_text_fit()` OR-ed `auto_resize == "NONE"` without checking box height; `walk_frame()` exited before recursing into `node.get("children")` when `resolve_bounds()` returned `None`; `check_document()` did not count sized frames; and `run_live()` omitted exit-code checks and input validation guards present in `validate_offline()`. |
+| Fix | Restricted `auto_resize == "NONE"` single-line classification to short boxes (`nh <= 0 or nh <= font_size * 1.9`) in `check_text_fit()`, recursed into `children` when `bounds is None` in `walk_frame()`, and failed when `checked_frames == 0` in `check_document()` (`skills/reka-rupa/scripts/check-design.py`); added `proc.returncode != 0` handling with trimmed `stderr` and guarded `suite_path`, JSON decode, `skill_dir`, and `shlex.split` in `run_live()` (`evals/run-compliance.py`). |
+| Verification | `QA-1`–`QA-5` marked `FIXED-VERIFIED` and `QA: PASS (recheck)` (`0` open findings, `9/9` Spec ACs `MET`) in `.agents/plans/2026/12/08/2026-12-08-REKARUPA-FEAT-DESIGN-010-cross-model-design-guardrails.md` and `.agents/qa/2026/12/08/2026-12-08-REKARUPA-FEAT-DESIGN-010-qa.md` (`check-design.py` `design-good` `OK`, `design-bad` `FAILED 10` exit `1`; `check-skill.py --strict --load` `OK` at `12528` total words, `SKILL.md` `1670/1671`, `design-craft.md` `1029/1032`, `hero-review.md` `302/305`; `run-compliance.py --validate` `OK`; `check-web.py` `web-good` `OK`, `web-bad` `FAILED 42`); live cross-model runtime walkthroughs (`evals/run-compliance.py` without `--validate`) are `PENDING verification` in an external host/model harness. |
+| Lesson | In JSON design-tree walkers, never let an unsized intermediate `GROUP` short-circuit descendant traversal, always fail if zero sized frames were inspected, distinguish fixed-box multi-line text from single-line labels, and check subprocess exit codes plus CLI input guards in every live runner. |
+| Log keywords | `REKARUPA-FEAT-DESIGN-010`, `QA-1`, `QA-2`, `QA-3`, `QA-4`, `QA-5`, `check-design.py`, `run-compliance.py`, `textAutoResize`, `walk_frame`, `run_live` |
+
 ### Fix #7 — Missing Agent tool in allowed-tools blocking fresh-context review (REKARUPA-FEAT-DESIGN-009)
 
 | Field | Value |

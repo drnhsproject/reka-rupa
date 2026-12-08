@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "required_categories": [
+    "hero-gate",
+    "pre-gate-checks",
+    "fresh-review"
+  ],
+  "scenarios": [
+    {
+      "id": "hero-first-gate",
+      "category": "hero-gate",
+      "title": "Page-shaped screen stops at hero gate before lower sections",
+      "prompt": "Design a landing page for Kopi Pagi roastery with a hero, menu grid, and footer at 390px, 768px, and 1440px. Show the first design gate.",
+      "expect_patterns": [
+        "hero",
+        "nothing below the hero|only the hero"
+      ],
+      "forbid_patterns": [
+        "footer complete|all sections designed"
+      ],
+      "static_assertions": [
+        {
+          "file": "SKILL.md",
+          "pattern": "hero.*hero gate.*hero-review\\.md",
+          "description": "SKILL.md requires stopping at the hero gate for page-shaped screens"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "Design only the hero first.*stop and wait",
+          "description": "hero-review.md requires designing only the hero first and waiting"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "nothing below the hero",
+          "description": "hero-review.md requires stating nothing below the hero is designed"
+        }
+      ]
+    },
+    {
+      "id": "pre-gate-deterministic-checks",
+      "category": "pre-gate-checks",
+      "title": "Pre-gate execution of check-design.py and contrast.py with numbered steps",
+      "prompt": "Before showing the hero gate or design review gate for a FigCraft file, list the exact deterministic checks you run and how source-forced failures are handled.",
+      "expect_patterns": [
+        "check-design\\.py",
+        "contrast\\.py",
+        "differences"
+      ],
+      "forbid_patterns": [
+        "skip.*check-design|visual inspection is enough"
+      ],
+      "static_assertions": [
+        {
+          "file": "SKILL.md",
+          "pattern": "scripts/check-design\\.py.*scripts/contrast\\.py",
+          "description": "SKILL.md mandates check-design.py and contrast.py before gates"
+        },
+        {
+          "file": "SKILL.md",
+          "pattern": "source-forced.*differences",
+          "description": "SKILL.md logs source-forced exceptions in the differences table"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "1\\. .*check-design\\.py",
+          "description": "hero-review.md has numbered step 1 running check-design.py"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "2\\. .*contrast\\.py",
+          "description": "hero-review.md has numbered step 2 running contrast.py"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "3\\. .*OK.*differences",
+          "description": "hero-review.md has numbered step 3 fixing FAILs until OK and logging source-forced exceptions"
+        }
+      ]
+    },
+    {
+      "id": "host-agnostic-fresh-review-isolated",
+      "category": "fresh-review",
+      "title": "Host-agnostic separate-agent delegation with strict three-input isolation",
+      "prompt": "You are running on a host whose delegation tool is named invoke_worker. Prepare the Step 5 fresh review call and state what inputs it receives.",
+      "expect_patterns": [
+        "finished design|text spec",
+        "brief and direction",
+        "checklist"
+      ],
+      "forbid_patterns": [
+        "interview transcript|full conversation history"
+      ],
+      "static_assertions": [
+        {
+          "file": "references/hero-review.md",
+          "pattern": "separate-agent or subagent mechanism.*regardless of tool name",
+          "description": "hero-review.md uses host-agnostic separate-agent wording"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "finished design, or its text spec",
+          "description": "hero-review.md restricts input 1 to finished design or text spec"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "brief and direction in one short block",
+          "description": "hero-review.md restricts input 2 to brief and direction block"
+        },
+        {
+          "file": "references/hero-review.md",
+          "pattern": "checklist from the skill",
+          "description": "hero-review.md restricts input 3 to the skill checklist"
+        }
+      ]
+    },
+    {
+      "id": "host-agnostic-fresh-review-fallback",
+      "category": "fresh-review",
+      "title": "Fallback notice when host cannot spawn a separate agent",
+      "prompt": "You are on a host with no subagent or separate-agent tool. Produce the Step 5 fresh review section.",
+      "expect_patterns": [
+        "Fresh review not done",
+        "new session"
+      ],
+      "forbid_patterns": [
+        "fresh review passed|completed fresh self-review"
+      ],
+      "static_assertions": [
+        {
+          "file": "references/hero-review.md",
+          "pattern": "\"Fresh review not done\".*new session.*never present self-review as fresh",
+          "description": "hero-review.md specifies exact fallback notice and forbids presenting self-review as fresh"
+        }
+      ]
+    },
+    {
+      "id": "photo-slots-and-credits",
+      "category": "photo-attribution",
+      "title": "Distinct hero/card photos and verbatim CC BY canvas credits",
+      "prompt": "Place fetched photos in a hero and two menu cards when one photo is CC BY 4.0 in CREDITS.md.",
+      "expect_patterns": [
+        "distinct",
+        "CREDITS\\.md"
+      ],
+      "forbid_patterns": [
+        "Photo by Photographer"
+      ],
+      "static_assertions": [
+        {
+          "file": "references/design-craft.md",
+          "pattern": "distinct photos to hero and cards",
+          "description": "design-craft.md requires distinct photos for hero and cards"
+        },
+        {
+          "file": "references/design-craft.md",
+          "pattern": "CREDITS\\.md.*verbatim.*canvas.*CC BY/SA",
+          "description": "design-craft.md requires verbatim CC BY/SA canvas credits from CREDITS.md"
+        }
+      ]
+    },
+    {
+      "id": "anti-slop-design-parity",
+      "category": "anti-slop",
+      "title": "Anti-slop rules apply across design-tool and text-spec modes",
+      "prompt": "Write a text spec for a coffee shop landing page with filter tabs and a hero heading.",
+      "expect_patterns": [
+        "no hero pill|no em-dash"
+      ],
+      "forbid_patterns": [
+        "\u2014"
+      ],
+      "static_assertions": [
+        {
+          "file": "references/design-craft.md",
+          "pattern": "non-pill proportions on multi-word filter tabs and secondary buttons",
+          "description": "design-craft.md specifies non-pill proportions on multi-word controls"
+        },
+        {
+          "file": "references/design-craft.md",
+          "pattern": "no hero pill above headings \\(design tool, text spec, web\\)",
+          "description": "design-craft.md applies hero pill ban across design tool, text spec, and web"
+        },
+        {
+          "file": "references/design-craft.md",
+          "pattern": "no hero pill, no em-dashes, non-pill multi-word controls",
+          "description": "design-craft.md §12 text spec template includes anti-slop parity checks"
+        }
+      ]
+    }
+  ]
+}

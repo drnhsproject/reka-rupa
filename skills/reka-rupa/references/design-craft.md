@@ -51,7 +51,7 @@ Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens al
 
 | Element | Rule |
 |---|---|
-| Radius | a few values from the scale, applied by role (input, card, sheet); not one pill shape on everything |
+| Radius | scale values by role (input, card, sheet); non-pill proportions on multi-word filter tabs and secondary buttons |
 | Shadow | marks elevation only; most surfaces sit flat |
 | Glow | at most one or two focus accents, otherwise none |
 | Glass / blur | accent on at most two surfaces, never every surface |
@@ -59,7 +59,7 @@ Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens al
 | Background patterns | only when part of the product's identity |
 | Left colour stripe | only when it encodes a real state |
 | Status dot | only when it marks a real state; no glow, no endless pulse |
-| Badge / eyebrow | real status or count only; no hero pill above headings |
+| Badge / eyebrow | real status or count only; no hero pill above headings (design tool, text spec, web) |
 
 ## 6. Layout
 
@@ -82,7 +82,7 @@ Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens al
 - No sparkle or robot glyphs as a stand-in for "smart"; no emoji as
   decoration in UI text.
 - Illustrations and photos must relate to the content; otherwise omit them.
-- **Reference photos:** propose keywords, count (default 3), and orientation (`landscape`/`portrait`/`square`) at Direction, uncounted against `--rounds`. Preview (`--dry-run`) then run `scripts/fetch-images.py` (`CC0`/`PDM` default; `--allow-attribution` for `CC BY/SA`) into `assets/images/` (ask if none); fall back to neutral boxes. Label placeholders, name `CREDITS.md`, show UI credit for `CC BY/SA` only.
+- **Reference photos:** propose keywords, count (default 3), orientation (`landscape`/`portrait`/`square`) at Direction (uncounted). Preview (`--dry-run`), fetch via `scripts/fetch-images.py` (`CC0`/`PDM` default; `--allow-attribution` for `CC BY/SA`) into `assets/images/`, or use neutral boxes. Assign distinct photos to hero and cards; copy `CREDITS.md` credits verbatim on canvas for `CC BY/SA` only.
 
 ## 8. States
 
@@ -123,7 +123,7 @@ defect, not a style.
 3. States: default, loading, empty, error, interactive, edge cases, each with
    its mock data.
 4. Tokens used, light and dark, and any token that is missing.
-5. Contrast results from the script, one line per pair, both themes.
+5. Checks: contrast pairs (both themes), no hero pill, no em-dashes, non-pill multi-word controls.
 6. Per-width layout: narrow, intermediate, wide, landscape.
 7. Accessibility: label text, roles, targets, focus.
 8. Open questions for the user.
