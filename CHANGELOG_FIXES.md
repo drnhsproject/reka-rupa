@@ -1,5 +1,18 @@
 # Changelog of Fixes
 
+### Fix #6 — Unquoted HTML5 trailing-slash truncation and CLI flag-value consumption (REKARUPA-FEAT-DESIGN-007)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-08 |
+| Files | `skills/reka-rupa/scripts/check-web.py` |
+| Problem | During `REKARUPA-FEAT-DESIGN-007` review and QA: `parse_html_attrs()` unconditionally stripped a trailing `/` from unquoted HTML5 attribute values immediately before `>` (`F-1` / `QA-1`), turning `<a href=/>Home</a>` into `href=""` (silently omitted from `hrefs`) and `<a href=/about/>` / `<form action=/go/>` into `"/about"` / `"/go"`; and CLI option parsing in `main()` accepted another `--*` flag as the path argument for `--tokens`, `--before`, and `--kept` (`QA-2`), allowing `--before --kept <folder>` and `<folder> --before --tokens` to exit `0` (`OK`) and create files named `--kept` / `--tokens` in the working directory instead of failing usage. |
+| Root cause | `parse_html_attrs()` special-cased `val.endswith("/")` before `>` instead of following HTML5 unquoted attribute tokenization (where `/` is part of the value unless separated by whitespace before `/>`), and the CLI flag loop checked only `i + 1 >= len(args) or not args[i + 1]` without rejecting option-like values starting with `"--"`. |
+| Fix | Removed the trailing-`/` strip in `parse_html_attrs()` so unquoted HTML5 attribute values preserve trailing `/` (matching quoted attributes and HTML5 tokenization), and added `args[i + 1].startswith("--")` rejection to all three sibling option branches (`--tokens`, `--before`, `--kept`) in `main()` of `skills/reka-rupa/scripts/check-web.py`. |
+| Verification | `QA-1` and `QA-2` marked `FIXED-VERIFIED` and `QA: PASS` (`0` open findings, `--recheck`) in `.agents/qa/2026/12/08/2026-12-08-REKARUPA-FEAT-DESIGN-007-qa.md` and `qa-r2.md` (`extract_page_contract("<a href=/>Home</a><a href=/about/>About</a><form action=/go/></form>")` returned `hrefs: ["/", "/about/"]` and `action: "/go/"`; `<input name=email type=email />` preserved `name="email"`, `type="email"`; `--before --kept <dir>`, `<dir> --before --tokens`, `--kept --before <dir>`, `<dir> --tokens --kept`, and `<dir> --before --` all exited `1` with `FAIL usage` and created `0` `--*` files; `check-web.py` `web-good` `OK`, `web-bad` `FAILED 42`, `check-skill.py --strict` `OK` at `12210` words / `SKILL.md` `1658/1671`, `fetch-images.py --validate-catalog` `OK`, `pick-direction.py --list` `OK`). |
+| Lesson | Follow HTML5 tokenization for unquoted attributes—never strip trailing `/` before `>` because root and trailing-slash URLs (`href=/`, `href=/about/`) depend on it; and whenever a hand-rolled CLI loop consumes `args[i + 1]` for a flag, reject values starting with `"--"` across every sibling flag so missing arguments cannot swallow the next option or write flag-named files. |
+| Log keywords | `REKARUPA-FEAT-DESIGN-007`, `F-1`, `QA-1`, `QA-2`, `check-web.py`, `parse_html_attrs`, `--before`, `--kept`, `--tokens`, `trailing-slash`, `CLI` |
+
 ### Fix #5 — CSS gradient ReDoS, HTML badge stack O(n^2) scans, button boundary, and -ing cliché suffixes (REKARUPA-FEAT-DESIGN-005)
 
 | Field | Value |
