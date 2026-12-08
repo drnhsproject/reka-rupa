@@ -77,11 +77,11 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 
 **5 Design review ⛔.** Show it and wait. Revisions return to Step 4. A "looks fine" about something else is not a go.
 
-**6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions.
+**6 Code.** Skip for `--mode=design` and `review`. Load `code-quality.md` and `micro-interactions.md`. Reuse primitives and tokens; a new shared primitive only when two or more places need it. Colours, spacing and font sizes come from tokens; a missing token is proposed, never inlined. Mock data through the project's mock layer. Use local fetched photos, never remote URLs. With `--stack`, follow that preset; its "Required in every reply" items go under Questions. Redesigning an existing web folder: snapshot first with `scripts/check-web.py <folder> --before <snapshot>`.
 
 **7 Verify.** Never claim a check you did not run; report real output.
 - Run the project check.
-- Web: run `python3 scripts/check-web.py <folder>` (`--tokens <file>` to skip its colours); fix each FAIL by its FIX text until OK.
+- Web: run `python3 scripts/check-web.py <folder>` (`--tokens <file>` to skip colours; `--kept <snapshot>` after redesign); fix each FAIL until OK.
 - Colour: run `scripts/contrast.py`.
 - Screenshot at every target width; with a source, run `scripts/pixeldiff.py` and report what matched, differs, and why.
 - With `--stack`, reopen the preset and answer every Checklist and Reporting count (numbers from a listing).

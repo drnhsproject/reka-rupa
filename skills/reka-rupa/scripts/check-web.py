@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a built web folder for the mechanical rules of references/web-standards.md and anti-AI-slop rules.
 
-Usage: check-web.py <folder> [--tokens <file>]...
+Usage: check-web.py <folder> [--tokens <file>]... [--before <snapshot> | --kept <snapshot>]
 Scans *.html and *.css (not node_modules, .git, dist, build). Checks: inline style="...", px in layout
 properties (css and <style> blocks) and in Tailwind arbitrary values, <img> without
 alt/width/height, missing local image files, remote images, generic/filename alt text,
@@ -23,6 +23,7 @@ A FAIL that the design source or the project forces is reported in the differenc
 """
 import bisect
 import html
+import json
 import os
 import re
 import sys
@@ -109,6 +110,246 @@ CSS_BACKDROP_BLUR = re.compile(
 
 
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+SNAPSHOT_VERSION = 1
+INTERACTIVE_ID_TAGS = {"a", "button", "form", "input", "select", "textarea"}
+FIELD_TAGS = {"input", "select", "textarea"}
+MAIN_HEADING_TAGS = {"h1", "h2"}
+
+
+def parse_html_attrs(raw_tag: str) -> dict:
+    """Parse HTML tag attributes in linear time; first occurrence wins."""
+    attrs: dict = {}
+    n = len(raw_tag)
+    i = 1
+    while i < n and raw_tag[i] in " \t\r\n/":
+        i += 1
+    while i < n and (raw_tag[i].isalnum() or raw_tag[i] in "_-"):
+        i += 1
+    while i < n:
+        c = raw_tag[i]
+        if c in " \t\r\n/>":
+            i += 1
+            continue
+        name_start = i
+        while i < n and raw_tag[i] not in " \t\r\n=/>\"'":
+            i += 1
+        if i == name_start:
+            i += 1
+            continue
+        name = raw_tag[name_start:i].translate(_ASCII_LOWER)
+        while i < n and raw_tag[i] in " \t\r\n":
+            i += 1
+        if i >= n or raw_tag[i] != "=":
+            attrs.setdefault(name, "")
+            continue
+        i += 1
+        while i < n and raw_tag[i] in " \t\r\n":
+            i += 1
+        if i >= n or raw_tag[i] in ">":
+            attrs.setdefault(name, "")
+            continue
+        if raw_tag[i] in "\"'":
+            quote = raw_tag[i]
+            i += 1
+            val_start = i
+            while i < n and raw_tag[i] != quote:
+                i += 1
+            val = raw_tag[val_start:i]
+            if i < n and raw_tag[i] == quote:
+                i += 1
+        else:
+            val_start = i
+            while i < n and raw_tag[i] not in " \t\r\n>":
+                i += 1
+            val = raw_tag[val_start:i]
+        attrs.setdefault(name, html.unescape(val))
+    return attrs
+
+
+def _record_heading(markup: str, tag: str, start_pos: int, end_pos: int, headings: set) -> None:
+    raw_inner = markup[start_pos:end_pos]
+    txt = re.sub(r"\s+", " ", html.unescape(visible_html_text(raw_inner))).strip().lower()
+    if txt:
+        headings.add((tag, txt))
+
+
+def extract_page_contract(text: str) -> dict:
+    """Extract functional page contract from active HTML markup (comments/scripts/styles ignored)."""
+    markup = strip_non_html_blocks(text)
+    hrefs: set = set()
+    forms: set = set()
+    fields: set = set()
+    buttons: set = set()
+    interactive_ids: set = set()
+    headings: set = set()
+    open_heading = None
+
+    for start, end, is_close, is_self_close, tag_name, raw_tag in iter_html_tags(markup):
+        if is_close:
+            if open_heading is not None and tag_name == open_heading[0]:
+                _record_heading(markup, open_heading[0], open_heading[1], start, headings)
+                open_heading = None
+            continue
+        if tag_name in MAIN_HEADING_TAGS:
+            if open_heading is not None:
+                _record_heading(markup, open_heading[0], open_heading[1], start, headings)
+                open_heading = None
+            if not is_self_close:
+                open_heading = (tag_name, end)
+            continue
+        if tag_name not in INTERACTIVE_ID_TAGS:
+            continue
+        attrs = parse_html_attrs(raw_tag)
+        el_id = attrs.get("id", "").strip()
+        if el_id:
+            interactive_ids.add(el_id)
+        if tag_name == "a":
+            href = attrs.get("href", "").strip()
+            if href:
+                hrefs.add(href)
+        elif tag_name == "form":
+            action = attrs.get("action", "").strip()
+            method = attrs.get("method", "").strip().lower() or "get"
+            forms.add((action, method))
+        elif tag_name in FIELD_TAGS:
+            name = attrs.get("name", "").strip()
+            ftype = (attrs.get("type", "").strip().lower() or "text") if tag_name == "input" else ""
+            fields.add((tag_name, name, el_id, ftype))
+        elif tag_name == "button":
+            name = attrs.get("name", "").strip()
+            btype = attrs.get("type", "").strip().lower() or "submit"
+            buttons.add((el_id, name, btype))
+
+    if open_heading is not None:
+        _record_heading(markup, open_heading[0], open_heading[1], len(markup), headings)
+
+    return {
+        "hrefs": sorted(hrefs),
+        "forms": [{"action": a, "method": m} for a, m in sorted(forms)],
+        "fields": [{"tag": t, "name": n, "id": eid, "type": ft} for t, n, eid, ft in sorted(fields)],
+        "buttons": [{"id": eid, "name": n, "type": bt} for eid, n, bt in sorted(buttons)],
+        "interactive_ids": sorted(interactive_ids),
+        "headings": [{"tag": t, "text": txt} for t, txt in sorted(headings)],
+    }
+
+
+def write_snapshot(root: Path, root_real: Path, files: list, snap_path: Path) -> int:
+    """Capture baseline functional contracts for all HTML pages into a versioned JSON snapshot."""
+    pages: dict = {}
+    fails: list = []
+    for f in files:
+        if f.suffix != ".html":
+            continue
+        rel = f.relative_to(root).as_posix()
+        try:
+            resolved = f.resolve()
+        except OSError:
+            continue
+        if not resolved.is_relative_to(root_real) or not f.is_file():
+            continue
+        sz = f.stat().st_size
+        if sz > MAX_BYTES:
+            fails.append(f"FAIL {rel}:1 | file is {sz} bytes, too large to scan | FIX: check it by hand or split it")
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        pages[rel] = extract_page_contract(text)
+    if not pages and not fails:
+        fails.append(f"FAIL {root} | no .html file found, nothing was captured | FIX: pass the folder that holds index.html")
+    if fails:
+        for line in fails:
+            print(line)
+        print(f"FAILED {len(fails)}")
+        return 1
+    if snap_path.exists() and snap_path.is_dir():
+        print(f"FAIL {snap_path} | snapshot path is a directory | FIX: pass a writable file path to --before")
+        print("FAILED 1")
+        return 1
+    payload = json.dumps({"version": SNAPSHOT_VERSION, "pages": pages}, indent=2, sort_keys=True) + "\n"
+    try:
+        snap_path.parent.mkdir(parents=True, exist_ok=True)
+        snap_path.write_text(payload, encoding="utf-8")
+    except OSError as e:
+        print(f"FAIL {snap_path} | cannot write snapshot ({e}) | FIX: pass a writable file path to --before")
+        print("FAILED 1")
+        return 1
+    print(f"SNAPSHOT {snap_path} ({len(pages)} pages)")
+    print("OK")
+    return 0
+
+
+def _valid_dict_list(items, req_keys: tuple) -> bool:
+    if not isinstance(items, list):
+        return False
+    return all(isinstance(x, dict) and all(isinstance(x.get(k), str) for k in req_keys) for x in items)
+
+
+def load_snapshot(snap_path: Path) -> tuple:
+    """Read and strictly validate a version 1 redesign snapshot JSON file."""
+    if not snap_path.is_file():
+        return None, f"FAIL {snap_path} | snapshot file not found | FIX: capture one first with --before {snap_path}"
+    try:
+        sz = snap_path.stat().st_size
+    except OSError as e:
+        return None, f"FAIL {snap_path} | cannot read snapshot ({e}) | FIX: pass a readable snapshot file to --kept"
+    if sz > MAX_BYTES:
+        return None, f"FAIL {snap_path} | snapshot file is {sz} bytes, too large | FIX: regenerate a clean snapshot with --before"
+    try:
+        raw = snap_path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        return None, f"FAIL {snap_path} | invalid snapshot JSON ({e}) | FIX: regenerate snapshot with --before"
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != SNAPSHOT_VERSION:
+        return None, f"FAIL {snap_path} | unsupported snapshot version | FIX: regenerate snapshot with --before"
+    pages = data.get("pages")
+    if not isinstance(pages, dict):
+        return None, f"FAIL {snap_path} | malformed snapshot pages map | FIX: regenerate snapshot with --before"
+    for rel, page in pages.items():
+        if not isinstance(rel, str) or not isinstance(page, dict):
+            return None, f"FAIL {snap_path} | malformed page entry '{rel}' | FIX: regenerate snapshot with --before"
+        if not isinstance(page.get("hrefs"), list) or not all(isinstance(x, str) for x in page["hrefs"]):
+            return None, f"FAIL {snap_path} | malformed hrefs in '{rel}' | FIX: regenerate snapshot with --before"
+        if not isinstance(page.get("interactive_ids"), list) or not all(isinstance(x, str) for x in page["interactive_ids"]):
+            return None, f"FAIL {snap_path} | malformed interactive_ids in '{rel}' | FIX: regenerate snapshot with --before"
+        if not _valid_dict_list(page.get("forms"), ("action", "method")):
+            return None, f"FAIL {snap_path} | malformed forms in '{rel}' | FIX: regenerate snapshot with --before"
+        if not _valid_dict_list(page.get("fields"), ("tag", "name", "id", "type")):
+            return None, f"FAIL {snap_path} | malformed fields in '{rel}' | FIX: regenerate snapshot with --before"
+        if not _valid_dict_list(page.get("buttons"), ("id", "name", "type")):
+            return None, f"FAIL {snap_path} | malformed buttons in '{rel}' | FIX: regenerate snapshot with --before"
+        headings = page.get("headings")
+        if not _valid_dict_list(headings, ("tag", "text")) or any(h["tag"] not in MAIN_HEADING_TAGS for h in headings):
+            return None, f"FAIL {snap_path} | malformed headings in '{rel}' | FIX: regenerate snapshot with --before"
+    return pages, None
+
+
+def compare_snapshot(expected_pages: dict, actual_pages: dict, oversized_pages: set, fails: list) -> None:
+    """Compare redesigned HTML contracts against expected snapshot pages and append FAIL lines."""
+    diff_note = "or report the intentional removal in the differences table"
+    for rel in sorted(expected_pages):
+        if rel in oversized_pages:
+            continue
+        if rel not in actual_pages:
+            fails.append(f"FAIL {rel}:1 | missing page '{rel}' from snapshot | FIX: restore '{rel}' {diff_note}")
+            continue
+        exp, act = expected_pages[rel], actual_pages[rel]
+        for href in sorted(set(exp["hrefs"]) - set(act["hrefs"])):
+            fails.append(f"FAIL {rel}:1 | missing link href='{href}' from snapshot | FIX: restore <a href=\"{href}\"> {diff_note}")
+        act_forms = {(f["action"], f["method"]) for f in act["forms"]}
+        for action, method in sorted({(f["action"], f["method"]) for f in exp["forms"]} - act_forms):
+            fails.append(f"FAIL {rel}:1 | missing form action='{action}' method='{method}' from snapshot | FIX: restore form contract {diff_note}")
+        act_fields = {(f["tag"], f["name"], f["id"], f["type"]) for f in act["fields"]}
+        for tag, name, eid, ft in sorted({(f["tag"], f["name"], f["id"], f["type"]) for f in exp["fields"]} - act_fields):
+            desc = f"<{tag} name='{name}' id='{eid}' type='{ft}'>"
+            fails.append(f"FAIL {rel}:1 | missing field {desc} from snapshot | FIX: restore field {desc} {diff_note}")
+        act_buttons = {(b["id"], b["name"], b["type"]) for b in act["buttons"]}
+        for eid, name, bt in sorted({(b["id"], b["name"], b["type"]) for b in exp["buttons"]} - act_buttons):
+            desc = f"<button id='{eid}' name='{name}' type='{bt}'>"
+            fails.append(f"FAIL {rel}:1 | missing button {desc} from snapshot | FIX: restore button {desc} {diff_note}")
+        for eid in sorted(set(exp["interactive_ids"]) - set(act["interactive_ids"])):
+            fails.append(f"FAIL {rel}:1 | missing interactive id='{eid}' from snapshot | FIX: restore id=\"{eid}\" {diff_note}")
+        act_heads = {(h["tag"], h["text"]) for h in act["headings"]}
+        for tag, txt in sorted({(h["tag"], h["text"]) for h in exp["headings"]} - act_heads):
+            fails.append(f"FAIL {rel}:1 | missing <{tag}> heading '{txt}' from snapshot | FIX: restore <{tag}> heading '{txt}' {diff_note}")
 
 
 def _blank_keep_newlines(s: str) -> str:
@@ -507,18 +748,45 @@ def check_css(rel: str, text: str, base: int, fails: list, colour: bool = True, 
 
 def main() -> int:
     args, folder, tokens, i = sys.argv[1:], None, set(), 0
+    before_path = kept_path = None
+    usage_err = False
     while i < len(args):
-        if args[i] == "--tokens" and i + 1 < len(args):
+        if args[i] == "--tokens":
+            if i + 1 >= len(args) or not args[i + 1] or args[i + 1].startswith("--"):
+                usage_err = True
+                break
             tokens.add(Path(args[i + 1]).resolve())
             i += 2
+        elif args[i] == "--before":
+            if i + 1 >= len(args) or not args[i + 1] or args[i + 1].startswith("--") or before_path is not None:
+                usage_err = True
+                break
+            before_path = Path(args[i + 1])
+            i += 2
+        elif args[i] == "--kept":
+            if i + 1 >= len(args) or not args[i + 1] or args[i + 1].startswith("--") or kept_path is not None:
+                usage_err = True
+                break
+            kept_path = Path(args[i + 1])
+            i += 2
         elif args[i].startswith("--") or folder is not None:
-            folder = None
+            usage_err = True
             break
         else:
             folder, i = args[i], i + 1
-    if folder is None:
-        print("FAIL usage | need one folder, and --tokens needs a file | FIX: check-web.py <folder> [--tokens <file>]")
+    if usage_err or folder is None or (before_path is not None and kept_path is not None):
+        print(
+            "FAIL usage | need one folder, and --tokens/--before/--kept (mutually exclusive) need a value "
+            "| FIX: check-web.py <folder> [--tokens <file>]... [--before <snapshot> | --kept <snapshot>]"
+        )
         return 1
+    expected_pages = None
+    if kept_path is not None:
+        expected_pages, snap_err = load_snapshot(kept_path)
+        if snap_err:
+            print(snap_err)
+            print("FAILED 1")
+            return 1
     root = Path(folder)
     if not root.is_dir():
         print(f"FAIL {root} | not a folder | FIX: pass the folder that holds index.html")
@@ -533,14 +801,26 @@ def main() -> int:
         credits_files += [Path(cur) / n for n in names if n == "CREDITS.md"]
     files.sort()
     credits_files.sort()
+    if before_path is not None:
+        return write_snapshot(root, root_real, files, before_path)
     fails: list = []
     n_html = n_css = n_img = 0
     anims, guarded = [], False
     html_pages = []
+    actual_pages: dict = {}
+    oversized_pages: set = set()
     for f in files:
         rel = f.relative_to(root).as_posix()
+        try:
+            f_real = f.resolve()
+        except OSError:
+            continue
+        if not f_real.is_relative_to(root_real) or not f.is_file():
+            continue
         if f.stat().st_size > MAX_BYTES:
             n_html += f.suffix == ".html"
+            if f.suffix == ".html":
+                oversized_pages.add(rel)
             fails.append(f"FAIL {rel}:1 | file is {f.stat().st_size} bytes, too large to scan | FIX: check it by hand or split it")
             continue
         text = f.read_text(encoding="utf-8", errors="replace")
@@ -550,11 +830,13 @@ def main() -> int:
         if f.suffix == ".css":
             n_css += 1
             css_blur_lines: list = []
-            check_css(rel, text, 1, fails, f.resolve() not in tokens, css_blur_lines)
+            check_css(rel, text, 1, fails, f_real not in tokens, css_blur_lines)
             check_blur_cap(rel, css_blur_lines, fails)
             continue
         n_html += 1
-        colour = f.resolve() not in tokens
+        if expected_pages is not None:
+            actual_pages[rel] = extract_page_contract(text)
+        colour = f_real not in tokens
         visible = visible_html_text(text)
         markup = strip_non_html_blocks(text)
         page_blur_lines = check_badge_and_tw_slop(rel, markup, line_of, fails)
@@ -660,6 +942,8 @@ def main() -> int:
             fails.append(f"FAIL {rel}:{ln} | animation with no reduced-motion guard in the folder | FIX: add a prefers-reduced-motion block (micro-interactions.md)")
     if n_html == 0:
         fails.append(f"FAIL {root} | no .html file found, nothing was checked | FIX: pass the folder that holds index.html")
+    if expected_pages is not None:
+        compare_snapshot(expected_pages, actual_pages, oversized_pages, fails)
     print(f"FILES {n_html} html, {n_css} css, {n_img} img")
     for line in fails:
         print(line)
