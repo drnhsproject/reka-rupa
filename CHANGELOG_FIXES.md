@@ -1,5 +1,18 @@
 # Changelog of Fixes
 
+### Fix #7 — Missing Agent tool in allowed-tools blocking fresh-context review (REKARUPA-FEAT-DESIGN-009)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-08 |
+| Files | `skills/reka-rupa/SKILL.md` |
+| Problem | During `REKARUPA-FEAT-DESIGN-009` QA (`QA-1`), `SKILL.md:4` declared `allowed-tools: Read Write Edit Glob Grep Bash` without an agent-launching tool while Step 5 required starting a fresh-context reviewer, so any host enforcing `allowed-tools` could never spawn the reviewer and always fell back to `"Fresh review not done"`. |
+| Root cause | Task `REKARUPA-FEAT-DESIGN-009-T2` added the fresh-context review step in Step 5 and `references/hero-review.md` without updating the frontmatter `allowed-tools` list, while `SKILL.md` sat at its `1671`-word strict budget in `check-skill.py`. |
+| Fix | Added `Agent` to `allowed-tools` at `skills/reka-rupa/SKILL.md:4` and trimmed one word in Step 5 so `SKILL.md` stayed at `1671` words. |
+| Verification | `QA-1` marked `FIXED-VERIFIED` in `.agents/plans/2026/12/08/2026-12-08-REKARUPA-FEAT-DESIGN-009-hero-first-fresh-context-review.md`, `QA: PASS` (`0` open findings) in `.agents/qa/2026/12/08/2026-12-08-REKARUPA-FEAT-DESIGN-009-qa-r2.md` (`--recheck`) and `qa-r3.md` (`check-skill.py --strict` `OK` at `12498` total words, `SKILL.md` `1671/1671`, `hero-review.md` `275/305`; `check-skill.py --load` `OK` with `design 6626/6682`; `check-web.py` `web-good` `OK`, `web-bad` `FAILED 42`; `check-reply.py` `reply-good.md` `OK`, `reply-bad.md` `FAILED 1`; `pick-direction.py --validate-catalog` `18 presets` `OK`); live agent walkthrough (`OWNER-VERIFY T2`) is `PENDING verification` until release and install. |
+| Lesson | When a skill instruction change introduces subagent delegation, update frontmatter `allowed-tools` in the same task and re-run `check-skill.py --strict` immediately. |
+| Log keywords | `REKARUPA-FEAT-DESIGN-009`, `QA-1`, `SKILL.md`, `allowed-tools`, `Agent`, `hero-review.md`, `check-skill.py` |
+
 ### Fix #6 — Unquoted HTML5 trailing-slash truncation and CLI flag-value consumption (REKARUPA-FEAT-DESIGN-007)
 
 | Field | Value |
