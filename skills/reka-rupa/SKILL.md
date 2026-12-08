@@ -71,7 +71,7 @@ Report a clash once, with its trade-off. A script FAIL that level 3 or 4 forces 
 **4 Design.** Skip for `--mode=code`.
 - Load `design-craft.md` and `micro-interactions.md`.
 - Build in the connected tool, or write a text spec (`design-craft.md` §12) with `--source=none`.
-- Preview (`--dry-run`) and fetch approved photos with `scripts/fetch-images.py`.
+- Preview (`--dry-run`) and fetch approved `CC0`/`PDM` photos with `scripts/fetch-images.py` (`--allow-attribution` for `CC BY/SA`).
 - Show every state (default, loading, empty, error; disabled, selected, focused) with realistic mock data.
 - Run the checklist, then screenshot and inspect each target width; name claimed elements by node id read back (no tool: describe layout per width).
 
@@ -134,4 +134,4 @@ Load only what the step needs.
 
 ## Output
 
-End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, show UI credit for CC BY/SA (not CC0), and ask to confirm licences before launch.
+End each reply, in the user's language: what was done; what awaits approval; differences from the source; commands run with real results (checks, scripts, state changes; plain reads summarised). Omit what does not apply. Outcome first, then short one-fact bullets; no retelling or filler. Required items (Questions, checklist lines, preset items) stay, one line each. Every decision the interview left open appears under Questions with its recommended answer. Fetched photos: label placeholders, name `CREDITS.md`, show UI credit only for opted-in `CC BY/SA` (default `CC0`/`PDM`), and ask to confirm licences before launch.

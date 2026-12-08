@@ -82,7 +82,7 @@ Run `scripts/pick-direction.py` for presets and anti-patterns (project tokens al
 - No sparkle or robot glyphs as a stand-in for "smart"; no emoji as
   decoration in UI text.
 - Illustrations and photos must relate to the content; otherwise omit them.
-- **Reference photos:** propose keywords, count (default 3), and orientation (`landscape`/`portrait`/`square`) at Direction, uncounted against `--rounds`. Preview with `--dry-run`, then run `scripts/fetch-images.py` into `assets/images/` (ask if none); fall back to neutral boxes on failure. Label placeholders, name `CREDITS.md`, render UI credit for CC BY/SA, keep CC0/PDM out of UI.
+- **Reference photos:** propose keywords, count (default 3), and orientation (`landscape`/`portrait`/`square`) at Direction, uncounted against `--rounds`. Preview (`--dry-run`) then run `scripts/fetch-images.py` (`CC0`/`PDM` default; `--allow-attribution` for `CC BY/SA`) into `assets/images/` (ask if none); fall back to neutral boxes. Label placeholders, name `CREDITS.md`, show UI credit for `CC BY/SA` only.
 
 ## 8. States
 
