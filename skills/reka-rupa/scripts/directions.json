@@ -3,7 +3,7 @@
     "id": "editorial-calm",
     "name": "Editorial Calm",
     "screen_kinds": ["landing", "blog", "article", "marketing", "magazine"],
-    "keywords": ["editorial", "writing", "publishing", "content", "story", "essay", "journal"],
+    "keywords": ["editorial", "writing", "publishing", "content", "story", "essay", "journal", "jurnal", "artikel", "majalah", "tulisan"],
     "dials": {
       "energy": "calm",
       "rhythm": "varied",
@@ -31,7 +31,7 @@
     "id": "technical-utility",
     "name": "Technical Utility",
     "screen_kinds": ["dashboard", "settings", "docs", "admin", "form"],
-    "keywords": ["saas", "developer", "devtools", "api", "documentation", "b2b", "console", "workspace"],
+    "keywords": ["saas", "developer", "devtools", "api", "b2b", "console", "workspace", "dasbor", "konsol", "pengaturan"],
     "dials": {
       "energy": "calm",
       "rhythm": "uniform",
@@ -59,7 +59,7 @@
     "id": "warm-craft",
     "name": "Warm Craft",
     "screen_kinds": ["landing", "storefront", "menu", "booking", "hospitality"],
-    "keywords": ["coffee", "cafe", "bakery", "food", "restaurant", "craft", "artisan", "shop", "local"],
+    "keywords": ["coffee", "cafe", "bakery", "food", "restaurant", "craft", "artisan", "shop", "local", "kopi", "kafe", "restoran", "kuliner", "roti"],
     "dials": {
       "energy": "balanced",
       "rhythm": "varied",
@@ -87,7 +87,7 @@
     "id": "high-contrast-minimal",
     "name": "High-Contrast Minimal",
     "screen_kinds": ["landing", "product", "pricing", "auth", "checkout"],
-    "keywords": ["fintech", "minimal", "luxury", "ecommerce", "login", "signup", "billing", "clean"],
+    "keywords": ["fintech", "minimal", "luxury", "login", "signup", "billing", "clean", "checkout", "harga", "masuk", "pembayaran"],
     "dials": {
       "energy": "balanced",
       "rhythm": "varied",
@@ -115,7 +115,7 @@
     "id": "studio-showcase",
     "name": "Studio Showcase",
     "screen_kinds": ["portfolio", "showcase", "landing", "gallery"],
-    "keywords": ["agency", "studio", "design", "creative", "architecture", "case-study", "brand"],
+    "keywords": ["agency", "studio", "design", "creative", "architecture", "case-study", "brand", "agensi", "portofolio", "arsitektur", "desain", "karya"],
     "dials": {
       "energy": "bold",
       "rhythm": "varied",
@@ -143,7 +143,7 @@
     "id": "operational-dense",
     "name": "Operational Dense",
     "screen_kinds": ["dashboard", "table", "analytics", "workspace", "inbox"],
-    "keywords": ["crm", "erp", "operations", "monitoring", "finance", "data", "metrics", "saas", "internal"],
+    "keywords": ["crm", "erp", "operations", "monitoring", "finance", "data", "metrics", "saas", "internal", "analitik", "operasional", "tabel"],
     "dials": {
       "energy": "calm",
       "rhythm": "uniform",
@@ -171,7 +171,7 @@
     "id": "consumer-friendly",
     "name": "Consumer Friendly",
     "screen_kinds": ["mobile", "onboarding", "app", "feed", "profile"],
-    "keywords": ["consumer", "social", "health", "education", "learning", "travel", "community", "personal"],
+    "keywords": ["consumer", "social", "learning", "travel", "community", "personal", "aplikasi", "komunitas", "profil", "seluler"],
     "dials": {
       "energy": "balanced",
       "rhythm": "varied",
@@ -193,6 +193,314 @@
       "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
       "palette_roles": "clean warm-white base, soft tint surface, dark slate ink, one lively teal or coral accent",
       "typography_pairing": "rounded or humanist sans headings + clear readable sans body"
+    }
+  },
+  {
+    "id": "clinical-trust",
+    "name": "Clinical Trust",
+    "screen_kinds": ["landing", "booking", "portal", "intake", "clinic"],
+    "keywords": ["healthcare", "health", "clinic", "medical", "hospital", "doctor", "patient", "wellness", "telehealth", "klinik", "kesehatan", "dokter", "pasien", "medis"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Reassuring appointment-first header, clear practitioner credentials and clinic hours strip, and calm step-by-step booking or patient intake flow.",
+    "decoration_doses": {
+      "radius": "calm accessible radius (0.5rem) on intake panels and booking cards",
+      "shadow": "none on information panels; subtle focus elevation on active booking slots",
+      "surface": "clean clinical off-white with soft sage or sky-tinted notice bands",
+      "accent": "single trustworthy teal or deep cyan accent reserved for booking and emergency callouts"
+    },
+    "anti_patterns": [
+      "Avoid sterile stock-stethoscope hero collages or fake patient review stars",
+      "Avoid alarmist red banners on non-urgent preventive care sections",
+      "Avoid hiding clinic location, hours, or insurance acceptance inside accordions"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "soft ivory-white base, deep slate text, pale eucalyptus border, calm teal primary accent",
+      "typography_pairing": "humanist legible sans display + high-clarity sans body"
+    }
+  },
+  {
+    "id": "learning-studio",
+    "name": "Learning Studio",
+    "screen_kinds": ["course", "lesson", "catalog", "onboarding", "landing"],
+    "keywords": ["course", "education", "online", "curriculum", "academy", "school", "lms", "training", "workshop", "kursus", "belajar", "kelas", "pelatihan", "akademi"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Syllabus-led layout pairing an explicit outcome summary with structured module progression, clear instructor context, and distraction-free lesson view.",
+    "decoration_doses": {
+      "radius": "structured medium radius (0.5rem-0.75rem) for module cards and progress bars",
+      "shadow": "flat bordered syllabus cards; light elevation on active lesson cards only",
+      "surface": "warm paper neutral canvas with soft tinted quiz and callout blocks",
+      "accent": "focused cobalt or warm indigo accent for enrollment and next-lesson progression"
+    },
+    "anti_patterns": [
+      "Avoid fabricated '10,000+ students hired at FAANG' counters or countdown timers",
+      "Avoid confetti bursts and noisy badge walls on every completed reading unit",
+      "Avoid burying syllabus duration, prerequisites, and pricing below long testimonials"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "warm chalk-white base, charcoal ink, soft sand callouts, confident cobalt accent",
+      "typography_pairing": "editorial sans or crisp slab headings + comfortable reading sans body"
+    }
+  },
+  {
+    "id": "retail-merchandising",
+    "name": "Retail Merchandising",
+    "screen_kinds": ["storefront", "catalog", "product", "checkout", "landing"],
+    "keywords": ["fashion", "ecommerce", "apparel", "storefront", "retail", "merchandise", "collection", "cart", "toko", "baju", "pakaian", "belanja", "butik", "katalog"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Merchandise-first lookbook hero leading directly into filterable collection plates, crisp variant swatches, size guidance, and unobtrusive sticky bag summary.",
+    "decoration_doses": {
+      "radius": "crisp minimal radius (0.125rem-0.375rem) keeping garment photography square and unclipped",
+      "shadow": "none on product grids; clean outline hover and elevation only on quick-add drawers",
+      "surface": "neutral stone or alabaster backdrop so product photography keeps true colour",
+      "accent": "restrained brand ink or burnt rust accent on add-to-bag and stock indicators"
+    },
+    "anti_patterns": [
+      "Avoid fake 'Only 2 left in stock' urgency badges on every product tile",
+      "Avoid rounded-pill discounts or multi-row promotional tickers above the navbar",
+      "Avoid cropping product photos inside heavy drop-shadowed cards with 5 text lines"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "gallery alabaster base, jet ink typography, soft pebble borders, warm rust or forest accent",
+      "typography_pairing": "refined sans display + clean tabular sans for pricing and sizing"
+    }
+  },
+  {
+    "id": "property-booking",
+    "name": "Property Booking",
+    "screen_kinds": ["listing", "booking", "gallery", "landing", "detail"],
+    "keywords": ["property", "listing", "real-estate", "villa", "apartment", "hotel", "stay", "rental", "properti", "hunian", "apartemen", "sewa", "penginapan"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Asymmetric photo-grid lead showcasing spatial context above key specs (area, rooms, neighbourhood), paired with a calm sticky availability or inquiry card.",
+    "decoration_doses": {
+      "radius": "modest architectural radius (0.375rem-0.5rem) on photo frames and spec panels",
+      "shadow": "soft single-layer shadow reserved for the sticky reservation/inquiry rail",
+      "surface": "warm limestone and crisp white bands echoing natural daylight",
+      "accent": "deep terracotta or pine accent on check-availability and schedule-visit CTAs"
+    },
+    "anti_patterns": [
+      "Avoid 3-column icon-in-circle amenity checklists replacing real floorplan facts",
+      "Avoid floating chat bubbles and pop-up mortgage calculators covering room photos",
+      "Avoid tiny low-contrast overlay pills plastered over property thumbnails"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "warm limestone base, deep charcoal ink, pale travertine surface, deep pine or terracotta accent",
+      "typography_pairing": "modernist serif or architectural sans headings + crisp sans body"
+    }
+  },
+  {
+    "id": "event-stage",
+    "name": "Event Stage",
+    "screen_kinds": ["landing", "schedule", "tickets", "speakers", "conference"],
+    "keywords": ["conference", "event", "summit", "festival", "meetup", "speaker", "schedule", "seminar", "acara", "konferensi", "jadwal", "tiket"],
+    "dials": {
+      "energy": "bold",
+      "rhythm": "varied",
+      "motion": "expressive"
+    },
+    "composition": "High-impact date/city/theme marquee above a scannable multi-track schedule matrix, compact speaker index, and transparent ticket tier comparison.",
+    "decoration_doses": {
+      "radius": "bold geometric edges (0.25rem-0.5rem) with strong typographic framing",
+      "shadow": "hard-edged offset borders or flat contrast blocks instead of soft blur",
+      "surface": "high-energy contrast bands separating keynote tracks from venue logistics",
+      "accent": "vivid vermilion or electric saffron accent for ticket registration and live track markers"
+    },
+    "anti_patterns": [
+      "Avoid generic purple/blue space-mesh hero backgrounds for every tech summit",
+      "Avoid oversized circular headshot walls with no talk title or session time",
+      "Avoid hiding venue address, accessibility info, and ticket refund terms"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "crisp bone or deep ink base, high-contrast poster surface, vivid vermilion or saffron accent",
+      "typography_pairing": "condensed or wide display sans + structured tabular sans body"
+    }
+  },
+  {
+    "id": "civic-clarity",
+    "name": "Civic Clarity",
+    "screen_kinds": ["portal", "form", "guide", "service", "landing"],
+    "keywords": ["legal", "law", "government", "civic", "public", "policy", "compliance", "hukum", "layanan", "publik", "pemerintah", "resmi", "panduan"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Task-oriented plain-language directory leading straight to citizen/client actions, numbered step checklists, official document downloads, and clear contact channels.",
+    "decoration_doses": {
+      "radius": "sober standard radius (0.25rem) across form controls and notice callouts",
+      "shadow": "none; clear 1px and left-accent borders signal official status and warnings",
+      "surface": "high-contrast white and pale slate surfaces optimized for strict accessibility",
+      "accent": "deep navy or civic forest accent paired with unmistakable semantic alert colours"
+    },
+    "anti_patterns": [
+      "Avoid decorative hero animations, jargon-heavy banners, or carousel announcements",
+      "Avoid low-contrast pastel badges on legal deadlines or eligibility rules",
+      "Avoid burying required forms behind multi-step marketing funnels"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "pure white base, near-black ink, pale cool-gray callouts, authoritative navy accent",
+      "typography_pairing": "authoritative transitional serif or neutral sans + ultra-legible UI sans body"
+    }
+  },
+  {
+    "id": "fintech-ledger",
+    "name": "Fintech Ledger",
+    "screen_kinds": ["dashboard", "ledger", "transfer", "billing", "landing"],
+    "keywords": ["banking", "digital", "treasury", "wallet", "ledger", "accounting", "payment", "keuangan", "perbankan", "transaksi", "dompet", "rekening", "akuntansi"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Balance and reconciliation summary anchored at top-left, paired with crisp tabular transaction rows, unmistakable currency formatting, and two-step transfer confirmation.",
+    "decoration_doses": {
+      "radius": "disciplined crisp radius (0.375rem) on account cards, inputs, and ledger containers",
+      "shadow": "hairline 1px borders; elevation strictly for security confirmation modals",
+      "surface": "calm porcelain and muted slate surfaces minimizing visual fatigue",
+      "accent": "deep emerald or sapphire accent for verified transfer actions; strict semantic debit/credit tokens"
+    },
+    "anti_patterns": [
+      "Avoid glossy 3D floating credit cards or neon crypto-gradient backdrops",
+      "Avoid hiding fee breakdowns or exchange rates behind hover-only info icons",
+      "Avoid proportional variable-width fonts in currency and balance columns"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "crisp porcelain base, graphite ink, subtle silver hairlines, deep emerald or sapphire accent",
+      "typography_pairing": "precision neo-grotesque sans + tabular lining numerals and monospace IDs"
+    }
+  },
+  {
+    "id": "docs-reference",
+    "name": "Docs Reference",
+    "screen_kinds": ["docs", "reference", "guide", "changelog", "portal"],
+    "keywords": ["docs", "documentation", "developer", "api", "reference", "sdk", "cli", "manual", "specification", "handbook", "dokumentasi", "referensi", "panduan"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Three-zone documentation frame with compact left tree navigation, comfortable 65ch prose column with clean copyable code blocks, and right-hand section outline.",
+    "decoration_doses": {
+      "radius": "tight technical radius (0.25rem-0.375rem) on code blocks, callouts, and method tags",
+      "shadow": "none; hairline dividers separate sidebar, prose, and parameter tables",
+      "surface": "low-glare neutral reading surface with subtly recessed code panels",
+      "accent": "single crisp link/active-rail accent; muted semantic tags for HTTP methods"
+    },
+    "anti_patterns": [
+      "Avoid full-screen marketing hero banners blocking immediate access to search and endpoints",
+      "Avoid rainbow syntax-highlighting backgrounds or glowing neon borders on code snippets",
+      "Avoid hiding required parameters or error payloads inside collapsed tabs by default"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "clean off-white or muted dark-slate base, crisp ink, cool code-block surface, cobalt link accent",
+      "typography_pairing": "clean technical sans + high-legibility programming monospace"
+    }
+  },
+  {
+    "id": "dark-media-studio",
+    "name": "Dark Media Studio",
+    "screen_kinds": ["workspace", "player", "editor", "gallery", "landing"],
+    "keywords": ["audio", "video", "music", "podcast", "cinema", "editing", "waveform", "musik", "suara", "siaran", "sunting"],
+    "dials": {
+      "energy": "bold",
+      "rhythm": "uniform",
+      "motion": "subtle"
+    },
+    "composition": "Calibrated low-glare studio canvas centering the active timeline, waveform, or viewport frame with compact peripheral transport and inspector controls.",
+    "decoration_doses": {
+      "radius": "tight hardware-inspired radius (0.25rem-0.375rem) across transport bars and tracks",
+      "shadow": "recessed hairline framing; avoid bright outer glows around panels",
+      "surface": "stepped charcoal neutrals (#111-#1d1d1f roles) keeping media saturation accurate",
+      "accent": "single precise signal amber or crimson accent reserved for record, playhead, and active track"
+    },
+    "anti_patterns": [
+      "Avoid pitch-black #000 backgrounds paired with neon purple/cyan gamer glows",
+      "Avoid decorative fake equalizers or spinning vinyl graphics with no real playback state",
+      "Avoid translucent glass panels obscuring waveforms or timeline markers"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "matte dark obsidian base, elevated graphite deck, silver-white labels, signal amber or crimson accent",
+      "typography_pairing": "condensed utility sans + tabular monospace for timecodes and dB meters"
+    }
+  },
+  {
+    "id": "cultural-print",
+    "name": "Cultural Print",
+    "screen_kinds": ["exhibition", "archive", "editorial", "event", "landing"],
+    "keywords": ["museum", "exhibition", "gallery", "culture", "indie", "zine", "press", "archive", "pameran", "budaya", "arsip", "seni"],
+    "dials": {
+      "energy": "balanced",
+      "rhythm": "varied",
+      "motion": "subtle"
+    },
+    "composition": "Poster-inspired typographic grid pairing stark scale contrast between exhibition dates/titles and quiet curatorial essays, plates, and archival index lists.",
+    "decoration_doses": {
+      "radius": "zero radius (0rem) honoring printed broadsheets and exhibition catalogues",
+      "shadow": "none; hierarchy driven purely by typographic scale, rules, and paper tone",
+      "surface": "uncoated warm newsprint or archival rag neutrals with crisp ink rules",
+      "accent": "single risograph or gallery spot ink (vermilion, ultramarine, or ochre)"
+    },
+    "anti_patterns": [
+      "Avoid glossy SaaS cards, rounded pill tags, or drop shadows on archival plates",
+      "Avoid cluttered floating ticket widgets overlapping curatorial typography",
+      "Avoid generic gradient overlays fading out exhibition photography"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "archival cream paper base, deep charcoal ink, hairline rules, single risograph spot ink accent",
+      "typography_pairing": "literary serif or expressive grotesque display + bookish serif or clean sans body"
+    }
+  },
+  {
+    "id": "industrial-logistics",
+    "name": "Industrial Logistics",
+    "screen_kinds": ["dashboard", "tracking", "table", "portal", "landing"],
+    "keywords": ["freight", "logistics", "warehouse", "supply-chain", "shipping", "fleet", "cargo", "dispatch", "logistik", "gudang", "kargo", "pengiriman", "armada"],
+    "dials": {
+      "energy": "calm",
+      "rhythm": "uniform",
+      "motion": "none"
+    },
+    "composition": "Immediate shipment/waybill lookup bar above high-density dispatch tables, route milestone timelines, and unmistakable exception status indicators.",
+    "decoration_doses": {
+      "radius": "rugged minimal radius (0.125rem-0.25rem) built for rapid scanning and rugged displays",
+      "shadow": "none; crisp 1px borders and high-contrast header rules separate dispatch zones",
+      "surface": "glare-free concrete neutral panels with distinct zebra or divider lines",
+      "accent": "high-visibility safety orange or deep cobalt action accent with strict delayed/delivered status tokens"
+    },
+    "anti_patterns": [
+      "Avoid dreamy globe-network particle animations on operational tracking pages",
+      "Avoid hiding waybill IDs, weight/volume units, or ETA deltas behind truncated cards",
+      "Avoid decorative pulsing dots on normal in-transit shipments"
+    ],
+    "proposal_only": {
+      "note": "Proposal-only for tokenless greenfield projects; existing project tokens (Level 3) always override.",
+      "palette_roles": "cool concrete-gray base, pure white manifest tables, graphite ink, safety-orange or cobalt accent",
+      "typography_pairing": "sturdy geometric sans + tabular monospace for tracking codes and manifests"
     }
   }
 ]
